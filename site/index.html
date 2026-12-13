@@ -170,5 +170,6 @@ fetch("news.json").then(function(r){return r.json()}).then(function(j){
   data=j;document.getElementById("upd").textContent="Son güncelleme: "+new Date(j.updated).toLocaleString("tr-TR");render()
 }).catch(function(){document.getElementById("upd").textContent="Haberler yüklenemedi.";render()});
 </script>
+  <script src="kaydet.js"></script>
 </body>
 </html>
