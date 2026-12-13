@@ -4,35 +4,40 @@ NEWS = "site/news.json"
 ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
 MODELLER = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
-PARTI = 8
-BEKLEME = 6
-YENI_LIMIT = 80
+SURUM = 2
+PARTI = 6
+BEKLEME = 7
+YENI_LIMIT = 60
 
-# Konu listelerini kendi ders notlarına göre düzenleyebilirsin.
+# Konu adları index.html içindeki terim sözlüğüyle birebir aynı olmalı.
+IE, TT, TH = "İhracat-İthalat", "Uluslararası Ticaret Teorileri", "Ticaret Hukuku"
 KONULAR = {
     "ticaret": [
-        ("İhracat-İthalat", "Incoterms 2020 ve risk geçişi"),
-        ("İhracat-İthalat", "İhracat belgeleri (fatura, konşimento, menşe şahadetnamesi)"),
-        ("İhracat-İthalat", "Ödeme yöntemleri (akreditif, vesaik mukabili, açık hesap)"),
-        ("İhracat-İthalat", "Gümrük işlemleri ve dış ticaret rejimi"),
-        ("Uluslararası Ticaret Teorileri", "Mutlak ve karşılaştırmalı üstünlük"),
-        ("Uluslararası Ticaret Teorileri", "Heckscher-Ohlin ve faktör donanımı"),
-        ("Uluslararası Ticaret Teorileri", "Yeni ticaret teorileri (ölçek ekonomileri, monopolcü rekabet)"),
-        ("Uluslararası Ticaret Teorileri", "Korumacılık ve tarifelerin refah etkisi"),
-        ("Uluslararası Ticaret Teorileri", "Ticaret akımları ve ticaret hadleri"),
-        ("Ticaret Hukuku", "Ticari işletme ve tacir"),
-        ("Ticaret Hukuku", "Kıymetli evrak (çek, poliçe, bono)"),
-        ("Ticaret Hukuku", "Şirketler hukuku"),
-        ("Ticaret Hukuku", "Taşıma sözleşmeleri"),
-        ("Ticaret Hukuku", "İflas ve konkordato"),
+        (IE, "Dış ticaret işlemine giriş"),
+
+        (IE, "Belgeler ve işlem akışı"),
+        (IE, "Incoterms 2020"),
+        (IE, "Uluslararası ticaret hukuku"),
+        (TT, "Klasik teoriler: mutlak ve karşılaştırmalı üstünlük"),
+        (TT, "Üretim olanakları sınırı ve ticaret hadleri"),
+        (TT, "Heckscher-Ohlin teorisi"),
+        (TT, "Yeni ticaret teorileri ve ölçek ekonomileri"),
+        (TT, "Linder teorisi ve ürün yaşam döngüsü"),
+        (TT, "Firmalar, doğrudan yabancı yatırım ve çok uluslu işletmeler"),
+        (TT, "Korumacılık ve tarifeler"),
+        (TH, "Ticari işletme ve tacir"),
+        (TH, "Ticaret şirketleri"),
+        (TH, "Kıymetli evrak"),
+        (TH, "Taşıma sözleşmeleri"),
     ],
     "veri": [(None, x) for x in [
-        "Zaman serisi", "Regresyon", "Veri temizleme", "Makine öğrenmesi",
-        "Veri görselleştirme", "Gravity modeli", "Ekonometri"]],
+
+        "Zaman serisi", "Gravity modeli", "Regresyon",
+        "Eksik veri ve veri temizleme", "Veri görselleştirme"]],
     "siber": [(None, x) for x in [
-        "Fidye yazılımı", "Kimlik avı (phishing)", "Tedarik zinciri saldırısı",
-        "Sıfırıncı gün (zero-day)", "Zafiyet / CVE", "Yama (patch)", "Veri ihlali",
-        "İş e-postası dolandırıcılığı (BEC)", "DDoS", "Kötü amaçlı yazılım"]],
+        "Tedarik zinciri saldırısı", "İş e-postası dolandırıcılığı (BEC)", "Kimlik avı (phishing)",
+        "Fidye yazılımı", "Yama yönetimi ve sıfırıncı gün", "Zafiyet, CVE ve CVSS",
+        "Veri ihlali", "DDoS saldırısı"]],
 }
 
 SISTEM = (
@@ -41,8 +46,12 @@ SISTEM = (
     "bilgiye dayan, bilgi uydurma. Haber, verilen konu listesinden birine gerçekten ve doğrudan "
     "bağlıysa o konunun numarasını ver. Bağlantı zayıfsa veya yoksa konu için null yaz, "
     "eşleştirmeyi zorlama. Konu verdiysen 'neden' alanına bağlantıyı açıklayan tek bir Türkçe cümle yaz, "
-    "vermediysen boş bırak. Yanıtın yalnızca şu biçimde bir JSON dizisi olsun: "
-    '[{"i":0,"ozet":"...","konu":3,"neden":"..."}]'
+    "vermediysen boş bırak. Konu verdiysen ayrıca o KONUYLA ilgili (haberin kendisiyle değil) bir "
+    "öğrencinin sınavında çıkabilecek tek bir çoktan seçmeli soru yaz: 4 şık, tek doğru cevap, kısa açıklama. "
+
+    "Soruyu yalnızca kesin bildiğin genel kavramlara dayandır; emin değilsen 'soru' için null yaz. "
+    "Yanıtın yalnızca şu biçimde bir JSON dizisi olsun: "
+    '[{"i":0,"ozet":"...","konu":3,"neden":"...","soru":{"s":"...","sik":["A","B","C","D"],"dogru":1,"aciklama":"..."}}]'
 )
 
 
@@ -53,16 +62,32 @@ def etiket(kategori, no):
     return "Ders: %s · %s" % (ders, konu) if ders else "Terim: %s" % konu
 
 
+def temiz_soru(s):
+    if not isinstance(s, dict):
+        return None
+
+    sik = s.get("sik")
+    d = s.get("dogru")
+    if not (isinstance(sik, list) and len(sik) == 4 and all(isinstance(x, str) and x.strip() for x in sik)):
+        return None
+    if not (isinstance(d, int) and 0 <= d <= 3):
+        return None
+    if not (isinstance(s.get("s"), str) and s["s"].strip() and isinstance(s.get("aciklama"), str) and s["aciklama"].strip()):
+        return None
+    return {"s": s["s"].strip(), "sik": [x.strip() for x in sik], "dogru": d, "aciklama": s["aciklama"].strip()}
+
+
 def sor(model, istem):
     url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model
     govde = json.dumps({
         "systemInstruction": {"parts": [{"text": SISTEM}]},
         "contents": [{"role": "user", "parts": [{"text": istem}]}],
-        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 3000},
+
+        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 7000},
     }).encode()
     istek = urllib.request.Request(url, data=govde, headers={
         "Content-Type": "application/json", "x-goog-api-key": ANAHTAR})
-    with urllib.request.urlopen(istek, timeout=90) as r:
+    with urllib.request.urlopen(istek, timeout=120) as r:
         ham = r.read()
     try:
         return json.loads(ham)["candidates"][0]["content"]["parts"][0]["text"]
@@ -74,6 +99,7 @@ def sor(model, istem):
 def json_ayikla(metin):
     a, b = metin.find("["), metin.rfind("]")
     return json.loads(metin[a:b + 1])
+
 
 
 def parti_isle(kategori, haberler, model):
@@ -88,10 +114,14 @@ def parti_isle(kategori, haberler, model):
     sonuc = {}
     for o in json_ayikla(cevap):
         if isinstance(o.get("i"), int) and o.get("ozet"):
+            var_konu = o.get("konu") is not None
             sonuc[o["i"]] = {
+
+                "v": SURUM,
                 "ozet": str(o["ozet"]).strip(),
                 "etiket": etiket(kategori, o.get("konu")),
-                "neden": str(o.get("neden") or "").strip() if o.get("konu") is not None else "",
+                "neden": str(o.get("neden") or "").strip() if var_konu else "",
+                "soru": temiz_soru(o.get("soru")) if var_konu else None,
             }
     return sonuc
 
@@ -105,6 +135,7 @@ def uygula(haber):
     haber["tag"] = ai["etiket"]
 
 
+
 def main():
     if not ANAHTAR:
         print("AI: GEMINI_API_KEY yok, atlandı")
@@ -116,9 +147,10 @@ def main():
         with urllib.request.urlopen(ONCEKI, timeout=20) as r:
             for liste in json.load(r)["categories"].values():
                 for h in liste:
-                    if h.get("ai"):
+                    if h.get("ai") and h["ai"].get("v") == SURUM:
                         onceki[h["link"]] = h["ai"]
     except Exception as e:
+
         print("AI: önceki sürüm okunamadı:", e)
 
     modeller = list(MODELLER)
@@ -135,6 +167,7 @@ def main():
         islenen = 0
         for k in range(0, len(bekleyen), PARTI):
             if durdur or not modeller:
+
                 break
             grup = bekleyen[k:k + PARTI]
             basarili = False
@@ -151,6 +184,7 @@ def main():
                     print("AI HATA", e.code, model, e.read()[:200])
                     if e.code in (400, 404, 429):
                         modeller.remove(model)
+
                     elif e.code in (401, 403):
                         durdur = True
                         break
@@ -167,6 +201,7 @@ def main():
                 uygula(h)
 
     with open(NEWS, "w", encoding="utf-8") as f:
+
         json.dump(veri, f, ensure_ascii=False, indent=1)
     print("AI: bitti")
 
