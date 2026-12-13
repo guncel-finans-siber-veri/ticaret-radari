@@ -1,4 +1,4 @@
-import json, os, re, time, urllib.request, urllib.error
+import json, os, time, urllib.request, urllib.error
 
 NEWS = "site/news.json"
 ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
@@ -14,6 +14,7 @@ KONULAR = {
     "ticaret": [
         ("İhracat-İthalat", "Incoterms 2020 ve risk geçişi"),
         ("İhracat-İthalat", "İhracat belgeleri (fatura, konşimento, menşe şahadetnamesi)"),
+
         ("İhracat-İthalat", "Ödeme yöntemleri (akreditif, vesaik mukabili, açık hesap)"),
         ("İhracat-İthalat", "Gümrük işlemleri ve dış ticaret rejimi"),
         ("Uluslararası Ticaret Teorileri", "Mutlak ve karşılaştırmalı üstünlük"),
@@ -30,6 +31,7 @@ KONULAR = {
     "veri": [(None, x) for x in [
         "Zaman serisi", "Regresyon", "Veri temizleme", "Makine öğrenmesi",
         "Veri görselleştirme", "Gravity modeli", "Ekonometri"]],
+
     "siber": [(None, x) for x in [
         "Fidye yazılımı", "Kimlik avı (phishing)", "Tedarik zinciri saldırısı",
         "Sıfırıncı gün (zero-day)", "Zafiyet / CVE", "Yama (patch)", "Veri ihlali",
@@ -47,8 +49,9 @@ SISTEM = (
 )
 
 
+
 def etiket(kategori, no):
-    if no is None or not isinstance(no, int) or not (0 <= no < len(KONULAR[kategori])):
+    if not isinstance(no, int) or not (0 <= no < len(KONULAR[kategori])):
         return ""
     ders, konu = KONULAR[kategori][no]
     return "Ders: %s · %s" % (ders, konu) if ders else "Terim: %s" % konu
@@ -62,8 +65,15 @@ def sor(model, mesajlar):
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     })
+
     with urllib.request.urlopen(istek, timeout=90) as r:
-        return json.loads(r.read())["choices"][0]["message"]["content"]
+        ham = r.read()
+        durum = r.status
+    try:
+        return json.loads(ham)["choices"][0]["message"]["content"] or ""
+    except Exception:
+        print("AI GÖVDE:", durum, repr(ham[:300]))
+        raise
 
 
 def json_ayikla(metin):
@@ -72,6 +82,7 @@ def json_ayikla(metin):
 
 
 def parti_isle(kategori, haberler, model):
+
     liste = "\n".join("%d) %s" % (i, k[1] if k[0] is None else "%s – %s" % (k[0], k[1]))
                       for i, k in enumerate(KONULAR[kategori]))
     metin = "\n".join("%d) Başlık: %s | Özet: %s | Kaynak: %s" % (i, h["title"], h["summary_orig"][:200], h["source"])
@@ -80,11 +91,15 @@ def parti_isle(kategori, haberler, model):
         {"role": "system", "content": SISTEM},
         {"role": "user", "content": "KONU LİSTESİ:\n%s\n\nHABERLER:\n%s" % (liste, metin)},
     ])
+    if "[" not in cevap:
+        print("AI CEVAP:", repr(cevap[:300]))
+        raise ValueError("cevapta JSON dizisi yok")
     sonuc = {}
     for o in json_ayikla(cevap):
         if isinstance(o.get("i"), int) and o.get("ozet"):
             sonuc[o["i"]] = {
                 "ozet": str(o["ozet"]).strip(),
+
                 "etiket": etiket(kategori, o.get("konu")),
                 "neden": str(o.get("neden") or "").strip() if o.get("konu") is not None else "",
             }
@@ -101,6 +116,7 @@ def uygula(haber):
 
 
 def main():
+
     if not TOKEN:
         print("AI: GITHUB_TOKEN yok, atlandı")
         return
@@ -117,7 +133,9 @@ def main():
         print("AI: önceki sürüm okunamadı:", e)
 
     model_sirasi = list(MODELLER)
+
     durdur = False
+    ardisik = 0
     for kategori, liste in veri["categories"].items():
         for h in liste:
             h["summary_orig"] = h["summary"]
@@ -127,26 +145,33 @@ def main():
         print("AI:", kategori, "- önbellekten", len(liste) - len([h for h in liste if "ai" not in h]),
               "- yeni işlenecek", len(bekleyen))
         for k in range(0, len(bekleyen), PARTI):
-            if durdur or not model_sirasi:
+            if durdur:
                 break
             grup = bekleyen[k:k + PARTI]
-            while model_sirasi:
+            basarili = False
+            for model in list(model_sirasi):
+
                 try:
-                    sonuc = parti_isle(kategori, grup, model_sirasi[0])
+                    sonuc = parti_isle(kategori, grup, model)
                     for i, ai in sonuc.items():
                         if i < len(grup):
                             grup[i]["ai"] = ai
+                    basarili = True
                     break
                 except urllib.error.HTTPError as e:
-                    ayrinti = e.read()[:200]
-                    print("AI HATA", e.code, model_sirasi[0], ayrinti)
+                    print("AI HATA", e.code, model, e.read()[:200])
                     if e.code == 429:
                         durdur = True
                         break
-                    model_sirasi.pop(0)
+                    if e.code in (400, 404):
+                        model_sirasi.remove(model)
                 except Exception as e:
-                    print("AI HATA", model_sirasi[0], e)
-                    break
+                    print("AI HATA", model, e)
+
+            ardisik = 0 if basarili else ardisik + 1
+            if ardisik >= 3:
+                print("AI: üst üste 3 hata, durduruldu")
+                durdur = True
             time.sleep(BEKLEME)
         for h in liste:
             if "ai" in h:
