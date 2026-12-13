@@ -1,10 +1,9 @@
-import katalog_test
-import json, os, time, urllib.request, urllib.error, urllib.parse
+import json, os, time, urllib.request, urllib.error
+
 NEWS = "site/news.json"
 ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
-URL = "https://models.github.ai/inference/chat/completions"
-MODELLER = ["openai/gpt-4o-mini", "openai/gpt-4.1-mini"]
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
+ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
+MODELLER = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 PARTI = 8
 BEKLEME = 6
 YENI_LIMIT = 40
@@ -14,7 +13,6 @@ KONULAR = {
     "ticaret": [
         ("İhracat-İthalat", "Incoterms 2020 ve risk geçişi"),
         ("İhracat-İthalat", "İhracat belgeleri (fatura, konşimento, menşe şahadetnamesi)"),
-
         ("İhracat-İthalat", "Ödeme yöntemleri (akreditif, vesaik mukabili, açık hesap)"),
         ("İhracat-İthalat", "Gümrük işlemleri ve dış ticaret rejimi"),
         ("Uluslararası Ticaret Teorileri", "Mutlak ve karşılaştırmalı üstünlük"),
@@ -31,7 +29,6 @@ KONULAR = {
     "veri": [(None, x) for x in [
         "Zaman serisi", "Regresyon", "Veri temizleme", "Makine öğrenmesi",
         "Veri görselleştirme", "Gravity modeli", "Ekonometri"]],
-
     "siber": [(None, x) for x in [
         "Fidye yazılımı", "Kimlik avı (phishing)", "Tedarik zinciri saldırısı",
         "Sıfırıncı gün (zero-day)", "Zafiyet / CVE", "Yama (patch)", "Veri ihlali",
@@ -49,32 +46,6 @@ SISTEM = (
 )
 
 
-
-class Yonlendirme(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-OPENER = urllib.request.build_opener(Yonlendirme)
-
-
-def gonder(url, govde, basliklar, hak=3):
-    istek = urllib.request.Request(url, data=govde, headers=basliklar, method="POST")
-    try:
-        r = OPENER.open(istek, timeout=90)
-    except urllib.error.HTTPError as e:
-        if e.code in (301, 302, 303, 307, 308) and hak > 0:
-            hedef = urllib.parse.urljoin(url, e.headers.get("Location", ""))
-
-            print("AI YÖNLENDİRME:", e.code, hedef)
-            host = urllib.parse.urlparse(hedef).hostname or ""
-            if host.endswith("github.ai") or host.endswith("github.com"):
-                return gonder(hedef, govde, basliklar, hak - 1)
-        raise
-    with r:
-        return r.status, dict(r.headers), r.read()
-
-
 def etiket(kategori, no):
     if not isinstance(no, int) or not (0 <= no < len(KONULAR[kategori])):
         return ""
@@ -82,24 +53,22 @@ def etiket(kategori, no):
     return "Ders: %s · %s" % (ders, konu) if ders else "Terim: %s" % konu
 
 
-
-def sor(model, mesajlar):
-    govde = json.dumps({"model": model, "messages": mesajlar, "temperature": 0.2, "max_tokens": 1800}).encode()
-    basliklar = {
-        "Authorization": "Bearer " + TOKEN,
-        "Content-Type": "application/json",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    durum, yanit_basliklari, ham = gonder(URL, govde, basliklar)
+def sor(model, istem):
+    url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model
+    govde = json.dumps({
+        "systemInstruction": {"parts": [{"text": SISTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": istem}]}],
+        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 3000},
+    }).encode()
+    istek = urllib.request.Request(url, data=govde, headers={
+        "Content-Type": "application/json", "x-goog-api-key": ANAHTAR})
+    with urllib.request.urlopen(istek, timeout=90) as r:
+        ham = r.read()
     try:
-        return json.loads(ham)["choices"][0]["message"]["content"] or ""
+        return json.loads(ham)["candidates"][0]["content"]["parts"][0]["text"]
     except Exception:
-        secili = {k: v for k, v in yanit_basliklari.items()
-                  if k.lower() in ("content-type", "server", "location", "via", "retry-after", "x-ratelimit-remaining")}
-        print("AI GÖVDE:", durum, secili, repr(ham[:300]))
+        print("AI GÖVDE:", repr(ham[:300]))
         raise
-
 
 
 def json_ayikla(metin):
@@ -112,11 +81,7 @@ def parti_isle(kategori, haberler, model):
                       for i, k in enumerate(KONULAR[kategori]))
     metin = "\n".join("%d) Başlık: %s | Özet: %s | Kaynak: %s" % (i, h["title"], h["summary_orig"][:200], h["source"])
                       for i, h in enumerate(haberler))
-    cevap = sor(model, [
-        {"role": "system", "content": SISTEM},
-        {"role": "user", "content": "KONU LİSTESİ:\n%s\n\nHABERLER:\n%s" % (liste, metin)},
-    ])
-
+    cevap = sor(model, "KONU LİSTESİ:\n%s\n\nHABERLER:\n%s" % (liste, metin))
     if "[" not in cevap:
         print("AI CEVAP:", repr(cevap[:300]))
         raise ValueError("cevapta JSON dizisi yok")
@@ -133,7 +98,6 @@ def parti_isle(kategori, haberler, model):
 
 def uygula(haber):
     ai = haber["ai"]
-
     metin = "Özet (yapay zekâ): " + ai["ozet"]
     if ai["neden"]:
         metin += " Derse bağlantısı: " + ai["neden"]
@@ -142,15 +106,14 @@ def uygula(haber):
 
 
 def main():
-    if not TOKEN:
-        print("AI: GITHUB_TOKEN yok, atlandı")
+    if not ANAHTAR:
+        print("AI: GEMINI_API_KEY yok, atlandı")
         return
     with open(NEWS, encoding="utf-8") as f:
         veri = json.load(f)
     onceki = {}
     try:
         with urllib.request.urlopen(ONCEKI, timeout=20) as r:
-
             for liste in json.load(r)["categories"].values():
                 for h in liste:
                     if h.get("ai"):
@@ -158,7 +121,7 @@ def main():
     except Exception as e:
         print("AI: önceki sürüm okunamadı:", e)
 
-    model_sirasi = list(MODELLER)
+    modeller = list(MODELLER)
     durdur = False
     ardisik = 0
     for kategori, liste in veri["categories"].items():
@@ -167,30 +130,30 @@ def main():
             if h["link"] in onceki:
                 h["ai"] = onceki[h["link"]]
         bekleyen = [h for h in liste if "ai" not in h][:YENI_LIMIT]
-
         print("AI:", kategori, "- önbellekten", len(liste) - len([h for h in liste if "ai" not in h]),
               "- yeni işlenecek", len(bekleyen))
+        islenen = 0
         for k in range(0, len(bekleyen), PARTI):
-            if durdur:
+            if durdur or not modeller:
                 break
             grup = bekleyen[k:k + PARTI]
             basarili = False
-            for model in list(model_sirasi):
+            for model in list(modeller):
                 try:
                     sonuc = parti_isle(kategori, grup, model)
                     for i, ai in sonuc.items():
                         if i < len(grup):
                             grup[i]["ai"] = ai
+                    islenen += len(sonuc)
                     basarili = True
                     break
                 except urllib.error.HTTPError as e:
-
                     print("AI HATA", e.code, model, e.read()[:200])
-                    if e.code == 429:
+                    if e.code in (400, 404, 429):
+                        modeller.remove(model)
+                    elif e.code in (401, 403):
                         durdur = True
                         break
-                    if e.code in (400, 404):
-                        model_sirasi.remove(model)
                 except Exception as e:
                     print("AI HATA", model, e)
             ardisik = 0 if basarili else ardisik + 1
@@ -198,10 +161,10 @@ def main():
                 print("AI: üst üste 3 hata, durduruldu")
                 durdur = True
             time.sleep(BEKLEME)
+        print("AI:", kategori, "-", islenen, "haber özetlendi")
         for h in liste:
             if "ai" in h:
                 uygula(h)
-
 
     with open(NEWS, "w", encoding="utf-8") as f:
         json.dump(veri, f, ensure_ascii=False, indent=1)
