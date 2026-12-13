@@ -1,0 +1,160 @@
+import json, os, re, time, urllib.request, urllib.error
+
+NEWS = "site/news.json"
+ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
+URL = "https://models.github.ai/inference/chat/completions"
+MODELLER = ["openai/gpt-4o-mini", "openai/gpt-4.1-mini"]
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+PARTI = 8
+BEKLEME = 6
+YENI_LIMIT = 40
+
+# Konu listelerini kendi ders notlarına göre düzenleyebilirsin.
+KONULAR = {
+    "ticaret": [
+        ("İhracat-İthalat", "Incoterms 2020 ve risk geçişi"),
+        ("İhracat-İthalat", "İhracat belgeleri (fatura, konşimento, menşe şahadetnamesi)"),
+        ("İhracat-İthalat", "Ödeme yöntemleri (akreditif, vesaik mukabili, açık hesap)"),
+        ("İhracat-İthalat", "Gümrük işlemleri ve dış ticaret rejimi"),
+        ("Uluslararası Ticaret Teorileri", "Mutlak ve karşılaştırmalı üstünlük"),
+        ("Uluslararası Ticaret Teorileri", "Heckscher-Ohlin ve faktör donanımı"),
+        ("Uluslararası Ticaret Teorileri", "Yeni ticaret teorileri (ölçek ekonomileri, monopolcü rekabet)"),
+        ("Uluslararası Ticaret Teorileri", "Korumacılık ve tarifelerin refah etkisi"),
+        ("Uluslararası Ticaret Teorileri", "Ticaret akımları ve ticaret hadleri"),
+        ("Ticaret Hukuku", "Ticari işletme ve tacir"),
+        ("Ticaret Hukuku", "Kıymetli evrak (çek, poliçe, bono)"),
+        ("Ticaret Hukuku", "Şirketler hukuku"),
+        ("Ticaret Hukuku", "Taşıma sözleşmeleri"),
+        ("Ticaret Hukuku", "İflas ve konkordato"),
+    ],
+    "veri": [(None, x) for x in [
+        "Zaman serisi", "Regresyon", "Veri temizleme", "Makine öğrenmesi",
+        "Veri görselleştirme", "Gravity modeli", "Ekonometri"]],
+    "siber": [(None, x) for x in [
+        "Fidye yazılımı", "Kimlik avı (phishing)", "Tedarik zinciri saldırısı",
+        "Sıfırıncı gün (zero-day)", "Zafiyet / CVE", "Yama (patch)", "Veri ihlali",
+        "İş e-postası dolandırıcılığı (BEC)", "DDoS", "Kötü amaçlı yazılım"]],
+}
+
+SISTEM = (
+    "Sen uluslararası ticaret ve finans öğrencisine yardım eden bir asistansın. "
+    "Her haber için Türkçe, 1-2 cümlelik sade bir özet yaz. Yalnızca verilen başlık ve özetteki "
+    "bilgiye dayan, bilgi uydurma. Haber, verilen konu listesinden birine gerçekten ve doğrudan "
+    "bağlıysa o konunun numarasını ver. Bağlantı zayıfsa veya yoksa konu için null yaz, "
+    "eşleştirmeyi zorlama. Konu verdiysen 'neden' alanına bağlantıyı açıklayan tek bir Türkçe cümle yaz, "
+    "vermediysen boş bırak. Yanıtın yalnızca şu biçimde bir JSON dizisi olsun: "
+    '[{"i":0,"ozet":"...","konu":3,"neden":"..."}]'
+)
+
+
+def etiket(kategori, no):
+    if no is None or not isinstance(no, int) or not (0 <= no < len(KONULAR[kategori])):
+        return ""
+    ders, konu = KONULAR[kategori][no]
+    return "Ders: %s · %s" % (ders, konu) if ders else "Terim: %s" % konu
+
+
+def sor(model, mesajlar):
+    govde = json.dumps({"model": model, "messages": mesajlar, "temperature": 0.2, "max_tokens": 1800}).encode()
+    istek = urllib.request.Request(URL, data=govde, headers={
+        "Authorization": "Bearer " + TOKEN,
+        "Content-Type": "application/json",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    with urllib.request.urlopen(istek, timeout=90) as r:
+        return json.loads(r.read())["choices"][0]["message"]["content"]
+
+
+def json_ayikla(metin):
+    a, b = metin.find("["), metin.rfind("]")
+    return json.loads(metin[a:b + 1])
+
+
+def parti_isle(kategori, haberler, model):
+    liste = "\n".join("%d) %s" % (i, k[1] if k[0] is None else "%s – %s" % (k[0], k[1]))
+                      for i, k in enumerate(KONULAR[kategori]))
+    metin = "\n".join("%d) Başlık: %s | Özet: %s | Kaynak: %s" % (i, h["title"], h["summary_orig"][:200], h["source"])
+                      for i, h in enumerate(haberler))
+    cevap = sor(model, [
+        {"role": "system", "content": SISTEM},
+        {"role": "user", "content": "KONU LİSTESİ:\n%s\n\nHABERLER:\n%s" % (liste, metin)},
+    ])
+    sonuc = {}
+    for o in json_ayikla(cevap):
+        if isinstance(o.get("i"), int) and o.get("ozet"):
+            sonuc[o["i"]] = {
+                "ozet": str(o["ozet"]).strip(),
+                "etiket": etiket(kategori, o.get("konu")),
+                "neden": str(o.get("neden") or "").strip() if o.get("konu") is not None else "",
+            }
+    return sonuc
+
+
+def uygula(haber):
+    ai = haber["ai"]
+    metin = "Özet (yapay zekâ): " + ai["ozet"]
+    if ai["neden"]:
+        metin += " Derse bağlantısı: " + ai["neden"]
+    haber["summary"] = metin
+    haber["tag"] = ai["etiket"]
+
+
+def main():
+    if not TOKEN:
+        print("AI: GITHUB_TOKEN yok, atlandı")
+        return
+    with open(NEWS, encoding="utf-8") as f:
+        veri = json.load(f)
+    onceki = {}
+    try:
+        with urllib.request.urlopen(ONCEKI, timeout=20) as r:
+            for liste in json.load(r)["categories"].values():
+                for h in liste:
+                    if h.get("ai"):
+                        onceki[h["link"]] = h["ai"]
+    except Exception as e:
+        print("AI: önceki sürüm okunamadı:", e)
+
+    model_sirasi = list(MODELLER)
+    durdur = False
+    for kategori, liste in veri["categories"].items():
+        for h in liste:
+            h["summary_orig"] = h["summary"]
+            if h["link"] in onceki:
+                h["ai"] = onceki[h["link"]]
+        bekleyen = [h for h in liste if "ai" not in h][:YENI_LIMIT]
+        print("AI:", kategori, "- önbellekten", len(liste) - len([h for h in liste if "ai" not in h]),
+              "- yeni işlenecek", len(bekleyen))
+        for k in range(0, len(bekleyen), PARTI):
+            if durdur or not model_sirasi:
+                break
+            grup = bekleyen[k:k + PARTI]
+            while model_sirasi:
+                try:
+                    sonuc = parti_isle(kategori, grup, model_sirasi[0])
+                    for i, ai in sonuc.items():
+                        if i < len(grup):
+                            grup[i]["ai"] = ai
+                    break
+                except urllib.error.HTTPError as e:
+                    ayrinti = e.read()[:200]
+                    print("AI HATA", e.code, model_sirasi[0], ayrinti)
+                    if e.code == 429:
+                        durdur = True
+                        break
+                    model_sirasi.pop(0)
+                except Exception as e:
+                    print("AI HATA", model_sirasi[0], e)
+                    break
+            time.sleep(BEKLEME)
+        for h in liste:
+            if "ai" in h:
+                uygula(h)
+
+    with open(NEWS, "w", encoding="utf-8") as f:
+        json.dump(veri, f, ensure_ascii=False, indent=1)
+    print("AI: bitti")
+
+
+main()
