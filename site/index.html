@@ -11,10 +11,16 @@
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 system-ui,"Segoe UI",sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px}
+h2{font-size:22px;margin:34px 0 12px}
 .sub{color:var(--muted);margin:0 0 22px}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.tabs,.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+
 .tab{border:2px solid var(--tc);background:var(--surface);color:var(--text);font:600 15px system-ui,sans-serif;padding:11px 18px;border-radius:999px;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--tc);color:#fff}
+.f{border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px system-ui,sans-serif;padding:7px 14px;border-radius:8px;cursor:pointer}
+.f[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.count{font-size:13px;color:var(--muted);margin:0 0 12px}
 .news{display:grid;gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:14px;padding:16px 18px}
 .card h3{font-size:18px;line-height:1.3;margin:4px 0 6px}
@@ -23,7 +29,18 @@ h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px}
 .card p{margin:0 0 10px;color:var(--muted);font-size:15px}
 .src{font-size:13px;color:var(--muted)}
 .chip{display:inline-block;border:1px solid var(--accent);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
-.note{margin-top:22px;font-size:13px;color:var(--muted)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.chart h2{font-size:18px;margin:0 0 4px}
+
+.chart p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.bar{margin-bottom:10px;font-size:14px}
+.bar b{display:flex;justify-content:space-between;font-weight:600}
+.track{height:14px;border-radius:7px;background:var(--line);margin-top:4px;overflow:hidden}
+.fill{height:100%;border-radius:7px;background:var(--accent)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.term{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--muted)}
+.term b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.note{margin-top:30px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -31,26 +48,50 @@ h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px}
 <h1>Ticaret Radarı</h1>
 <p class="sub" id="upd">Haberler yükleniyor…</p>
 <div class="tabs" id="tabs" role="tablist"></div>
+
+<div class="filters" id="filters"></div>
+<div id="chart"></div>
+<p class="count" id="count"></p>
 <div class="news" id="news"></div>
-<p class="note">Başlıklar ve özetler kaynak sitelere aittir; tam metin için karta tıkla.</p>
+<div id="gl"></div>
+<p class="note">Başlıklar ve özetler kaynak sitelere aittir; tam metin için karta tıkla. Terim açıklamaları genel bilgidir, sınav için ders notlarınla karşılaştır.</p>
 </div>
 <script>
 var T=[["ticaret","Ticaret ve Finans","var(--c1)"],["veri","Veri Analizi","var(--c2)"],["siber","Siber Güvenlik","var(--c3)"]];
-var data=null,tabs=document.getElementById("tabs"),news=document.getElementById("news");
+var FL=[["hepsi","Tümü"],["tr","Türkiye"],["kuresel","Küresel"],["resmi","Resmi kurum"]];
+var GX={ticaret:[["Incoterms 2020 ve risk geçişi","Incoterms, alıcı ile satıcı arasında taşıma maliyetinin, sigortanın ve hasar riskinin hangi noktada devredildiğini belirleyen ICC kurallarıdır. FOB'da risk malın gemiye yüklenmesiyle, CIF'te de yine yükleme limanında geçer; fakat CIF'te satıcı varış limanına kadar navlun ve sigortayı öder. Rota uzadığında navlun artışı bu paylaşıma göre kimin cebinden çıktığını değiştirir. Bu yüzden terim seçimi sözleşmenin en kritik maddelerinden biridir."],["Akreditif ve belge uyumsuzluğu","Akreditif, alıcının bankasının, şartlara birebir uyan belgeler sunulduğunda satıcıya ödeme yapmayı taahhüt ettiği bir ödeme yöntemidir (ICC UCP 600). İlke, bankanın malı değil belgeleri incelemesidir. Fatura, konşimento veya sigorta belgesinde küçük bir tutarsızlık bile uyumsuzluk sayılıp ödemenin reddine yol açabilir. İhracatçı bu nedenle belge hazırlamayı hukuki bir risk olarak yönetmelidir."],["Gümrük tarifesi ve korumacılığın refah etkisi","İthalat vergisi, yerli fiyatı dünya fiyatının üzerine çıkarır. Sonuçta tüketici fazlası azalır, yerli üretici fazlası ve devlet geliri artar, ancak net bir ölü ağırlık kaybı oluşur. Büyük ülke varsayımında vergi, ihracatçı ülkenin fiyatını da düşürerek ticaret hadlerini lehe çevirebilir. Karşı ülkenin misilleme yapması bu kazancı çoğu zaman siler."]],veri:[["Zaman serisi ve bileşenlerine ayırma","Zaman serisi, aynı değişkenin ardışık dönemlerde ölçülmüş değerleridir. Analizde seri genellikle trend, mevsimsellik, döngü ve düzensiz bileşen olarak ayrıştırılır. Aylık ticaret hacmindeki bir düşüşün mevsimsel bir dalgalanma mı yoksa gerçek bir yapısal kırılma mı olduğunu bu ayrım gösterir. Durağanlık sağlanmadan yapılan regresyonlar sahte ilişkiler üretebilir."],["Gravity (çekim) modeli","İkili ticaret akımlarının, iki ülkenin ekonomik büyüklüğüyle doğru, aralarındaki mesafeyle ters orantılı olduğunu söyleyen yaklaşımdır. Yaygın biçimi logaritmik regresyondur: ln(Tij) = β0 + β1 ln(GSYHi) + β2 ln(GSYHj) − β3 ln(dij) + ε. Sıfır ticaret akımları yüzünden günümüzde sıklıkla PPML tahmincisi tercih edilir. Ortak dil, sınır ve serbest ticaret anlaşması gibi değişkenler eklenerek genişletilir."],["Eksik veri ve veri temizleme","Eksik değerler rastgele (MCAR), gözlenen değişkenlere bağlı (MAR) veya eksikliğin kendisine bağlı (MNAR) olabilir. Kayıtları körlemesine silmek, eksiklik rastgele değilse tahminleri yanlı hale getirir. Ortalama ile doldurma, regresyonla tahmin veya çoklu atama gibi yöntemler duruma göre seçilir. Her temizleme adımı belgelenmezse analiz yeniden üretilebilir olmaz."]],siber:[["Tedarik zinciri saldırısı","Saldırgan hedefe doğrudan girmek yerine, hedefin güvendiği bir yazılım veya hizmet sağlayıcıyı ele geçirir. 2020'deki SolarWinds olayında olduğu gibi, meşru bir güncelleme paketine zararlı kod yerleştirilerek binlerce kuruma ulaşılabilir. Savunmada tedarikçi risk değerlendirmesi, yazılım malzeme listesi (SBOM) ve ağ segmentasyonu kullanılır. Lojistik şirketleri için risk büyüktür, çünkü tek bir platformun durması tüm sevkiyat zincirini etkiler."],["İş e-postası dolandırıcılığı (BEC)","Saldırgan, bir yöneticiyi veya tedarikçiyi taklit eden ya da gerçek bir e-posta hesabını ele geçiren bir mesajla ödemeyi başka bir hesaba yönlendirir. Teknik açık gerektirmez, hedef insan davranışıdır (sosyal mühendislik). Uluslararası ticarette sık görülür, çünkü faturalar e-postayla gider ve tutarlar yüksektir. Hesap numarası değişikliğini telefon gibi ikinci bir kanaldan doğrulamak ve SPF, DKIM, DMARC ayarlarını yapmak temel savunmadır."],["Yama yönetimi ve sıfırıncı gün","Yama, bir yazılımdaki güvenlik açığını kapatan güncellemedir. Açığın duyurulması ile yamanın uygulanması arasındaki süre saldırganların fırsat penceresidir. Henüz yaması olmayan ve kullanılmaya başlanmış açığa sıfırıncı gün (zero-day) denir. Kurumlar bu nedenle envanterlerini tutar ve yamaları risk önceliğine göre uygular."],["Zafiyet, CVE ve CVSS","Zafiyet, bir sistemdeki, saldırganın kullanabileceği zayıf noktadır. CVE, bilinen zafiyetlere verilen benzersiz kimliktir (ör. CVE-2024-xxxx). CVSS ise zafiyetin ciddiyetini 0 ile 10 arasında puanlayan standarttır. Puan tek başına yeterli değildir; sistemin internete açık olması ve içindeki verinin değeri de önceliği belirler."]]};
+var data=null,cur=0,flt="hepsi";
+var tabs=document.getElementById("tabs"),filters=document.getElementById("filters");
 function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
-function show(i){
-  document.documentElement.style.setProperty("--accent",T[i][2]);
-  [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
-  var list=(data&&data.categories[T[i][0]])||[];
-  news.innerHTML=list.length?list.map(function(n){
-    var d=new Date(n.date).toLocaleDateString("tr-TR");
-    return '<article class="card"><div class="src">'+esc(n.source)+' · '+d+'</div><h3><a href="'+esc(n.link)+'" target="_blank" rel="noopener">'+esc(n.title)+'</a></h3><p>'+esc(n.summary)+'</p>'+(n.tag?'<span class="chip">'+esc(n.tag)+'</span>':'')+'</article>'
-  }).join(""):"<p>Bu kategoride haber bulunamadı.</p>";
+function pass(n){var tr=/Türkiye/.test(n.source),of=/resmi/.test(n.source);
+  if(flt==="tr")return tr;if(flt==="kuresel")return !tr;if(flt==="resmi")return of;return true}
+
+function fmt(s){var d=new Date(s);return d.getFullYear()<=2000?"tarih yok":d.toLocaleDateString("tr-TR")}
+function chartHtml(all){
+  var c={"İhracat-İthalat":0,"Uluslararası Ticaret Teorileri":0,"Ticaret Hukuku":0},max=0,k;
+  all.forEach(function(n){var t=n.tag||"";if(t.indexOf("Ders: ")===0){k=t.slice(6).split(" · ")[0];if(k in c)c[k]++}});
+  for(k in c){if(c[k]>max)max=c[k]}
+  var rows=Object.keys(c).map(function(k){return '<div class="bar"><b><span>'+k+'</span><span>'+c[k]+'</span></b><div class="track"><div class="fill" style="width:'+(max?c[k]/max*100:0)+'%"></div></div></div>'}).join("");
+  return '<div class="chart"><h2>Bu listedeki haberler hangi derse değiyor?</h2><p>Anahtar kelime eşleşmesine göre haber sayısı</p>'+(max?rows:"Bu listede henüz eşleşen haber yok.")+'</div>';
 }
-T.forEach(function(t,i){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.style.setProperty("--tc",t[2]);b.textContent=t[1];b.onclick=function(){show(i)};tabs.appendChild(b)});
+function render(){
+  document.documentElement.style.setProperty("--accent",T[cur][2]);
+  [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===cur)});
+  [].forEach.call(filters.children,function(b,j){b.setAttribute("aria-pressed",FL[j][0]===flt)});
+  var all=(data&&data.categories[T[cur][0]])||[],list=all.filter(pass);
+  document.getElementById("chart").innerHTML=cur===0?chartHtml(all):"";
+  document.getElementById("count").textContent=list.length+" haber";
+  document.getElementById("news").innerHTML=list.length?list.map(function(n){
+
+    return '<article class="card"><div class="src">'+esc(n.source)+' · '+fmt(n.date)+'</div><h3><a href="'+esc(n.link)+'" target="_blank" rel="noopener">'+esc(n.title)+'</a></h3><p>'+esc(n.summary)+'</p>'+(n.tag?'<span class="chip">'+esc(n.tag)+'</span>':'')+'</article>'
+  }).join(""):"<p>Bu filtrede haber bulunamadı.</p>";
+  document.getElementById("gl").innerHTML="<h2>Bu haberlerde bilinmesi gereken terimler</h2><div class=\"terms\">"+GX[T[cur][0]].map(function(t){return "<div class=\"term\"><b>"+t[0]+"</b>"+t[1]+"</div>"}).join("")+"</div>";
+}
+T.forEach(function(t,i){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.style.setProperty("--tc",t[2]);b.textContent=t[1];b.onclick=function(){cur=i;render()};tabs.appendChild(b)});
+FL.forEach(function(f){var b=document.createElement("button");b.className="f";b.textContent=f[1];b.onclick=function(){flt=f[0];render()};filters.appendChild(b)});
 fetch("news.json").then(function(r){return r.json()}).then(function(j){
-  data=j;document.getElementById("upd").textContent="Son güncelleme: "+new Date(j.updated).toLocaleString("tr-TR");show(0)
-}).catch(function(){document.getElementById("upd").textContent="Haberler yüklenemedi.";show(0)});
+  data=j;document.getElementById("upd").textContent="Son güncelleme: "+new Date(j.updated).toLocaleString("tr-TR");render()
+}).catch(function(){document.getElementById("upd").textContent="Haberler yüklenemedi.";render()});
 </script>
 </body>
 </html>
