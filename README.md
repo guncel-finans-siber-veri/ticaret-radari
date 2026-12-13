@@ -1,1 +1,1 @@
-# ticaret-radari
+# ticaret-radari Günlük haber panosu.
