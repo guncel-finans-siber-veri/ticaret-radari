@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ekonomi ve politika – Ticaret Radarı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="ortak.css">
+<style>
+.gb{margin-bottom:14px;font-size:14px}.gb>b{display:block;margin-bottom:4px}
+.gb .r{display:flex;align-items:center;gap:8px;margin-bottom:3px}.gb .r span{width:92px;font-size:12.5px;color:var(--muted)}
+.gb .t{flex:1;height:13px;background:var(--line);border-radius:7px;overflow:hidden}.gb .f{height:100%}
+.f.a{background:var(--c1)}.f.b{background:var(--c2)}.f.c{background:var(--c3)}
+.gb em{font-style:normal;width:56px;text-align:right;font-weight:600}
+.lej{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-bottom:10px}.lej i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.hes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.hes label{display:block;font-size:14px;margin:8px 0 3px;color:var(--muted)}
+
+.sonuc{margin-top:10px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="ust"><a href="index.html">Haberler</a><a href="piyasa.html">Piyasalar</a><a href="ekonomi.html" class="on">Ekonomi ve politika</a></nav>
+<h1>Ekonomi ve politika</h1>
+<p class="sub">Resmî oranlar, beklentiler ve bunların birbiriyle bağlantısı. Rakamlar <b>14 Aralık 2026</b> itibarıyla derlenmiştir ve elle güncellenir.</p>
+
+<h2>Güncel göstergeler</h2>
+<div class="grid" id="gost"></div>
+
+<h2>Enflasyon: beklenti ve hedef</h2>
+<div class="panel">
+<div class="lej"><span><i style="background:var(--c1)"></i>OVP tahmini/hedefi (Eylül 2026)</span><span><i style="background:var(--c2)"></i>Piyasa Katılımcıları Anketi (Aralık 2026)</span></div>
+<div id="enfGraf"></div>
+
+<p class="muted" style="font-size:13px;margin:6px 0 0">Anketteki "12 ay sonrası" 2027 sonuna, "24 ay sonrası" 2028 sonuna yakın bir tarihe denk gelir; karşılaştırma yaklaşıktır. Mevcut yıllık enflasyon (Kasım 2026): %30,08.</p></div>
+
+<h2>Faiz ve reel faiz</h2>
+<div class="panel"><div id="faizGraf"></div><p class="muted" style="font-size:13px;margin:6px 0 0" id="faizNot"></p></div>
+
+<h2>Oranlar birbirini nasıl etkiler?</h2>
+<details class="acc" open><summary>Politika faizi, kur ve enflasyon</summary>
+<p>TCMB'nin bir hafta vadeli repo faizi (şu an %36) bankaların fonlama maliyetini belirler. Faiz yüksek tutulunca kredi pahalanır, talep zayıflar, TL cinsi varlıkların getirisi artar; bunun kur ve fiyat beklentileri üzerinden enflasyonu aşağı çekmesi beklenir. Etki genellikle aylar sürer. Enflasyon beklentileri (hane halkı, firmalar, piyasa) fiyat ve ücret kararlarını etkilediği için beklentiyi çıpalamak da para politikasının başlıca amacıdır. Faiz yüksek kaldıkça Hazine'nin iç borçlanma maliyeti ve bütçedeki faiz giderleri de artar.</p></details>
+<details class="acc"><summary>Enflasyon ve endeksleme: ücret, emekli aylığı, kira, vergi</summary>
+<p>Enflasyon bazı gelir ve yükümlülüklere doğrudan bağlıdır. <b>Asgari ücret</b> her yıl komisyonca belirlenir. <b>Memur ve emekli maaşları</b> Ocak ve Temmuz'da 6 aylık TÜFE farkıyla güncellenir. <b>Kira artışı</b> yasal üst sınırı, 12 aylık TÜFE ortalamasıdır (Kasım 2026 verisine göre %31,13). <b>Gelir vergisi dilimleri, harçlar ve cezalar</b> yeniden değerleme oranıyla artar (2026 için %25,49). Bu bağlantılar fiyat artışını ücrete, ücreti tekrar fiyata taşıyarak enflasyonu <i>ataletli</i> hale getirebilir. Vergi dilimleri enflasyon kadar güncellenmezse, nominal geliri artan kişi daha yüksek dilime geçer (<i>fiscal drag</i>).</p></details>
+<details class="acc"><summary>KDV ve ÖTV</summary>
+<p>KDV üç oranlıdır: %1, %10 ve %20 (genel oran). Tüketim vergisi olduğu için oran değişikliği fiyata <b>mekanik</b> yansır: genel oran %20'den %18'e inse KDV dahil fiyat yaklaşık %1,7 düşer (1,18/1,20 − 1). Vergi gelirleri içinde büyük pay aldığı için oran indirimi bütçe açığını artırabilir; artırım ise ilk turda enflasyonu yükseltir. Bu yüzden KDV ve ÖTV, para politikasıyla çatışmayacak şekilde, çoğunlukla bütçe dengesi ve enflasyon hedefi birlikte düşünülerek kullanılır.</p></details>
+<details class="acc"><summary>SGK primi ve işgücü maliyeti</summary>
+<p>2026'da teşviksiz toplam prim oranı %38,75'tir: işçi %15 (SGK %14 + işsizlik %1), işveren %23,75 (SGK %21,75 + işsizlik %2). İşverenin maliyeti brüt ücretin yaklaşık 1,2375 katıdır. Prim oranı ya da asgari ücret artınca işveren maliyeti yükselir; bu fiyatlara yansıyabilir, kayıt dışı istihdamı artırabilir ya da istihdamı kısabilir. Teşvikler (imalatta prim indirimi, asgari ücret desteği) bu yükü azaltır. SGK gelirleri giderlerini karşılamadığında fark bütçeden transferle kapatılır, bu da bütçe açığını etkiler.</p></details>
+<details class="acc"><summary>Bütçe, borçlanma ve politika bileşimi</summary>
+<p>Bütçe açığı Hazine borçlanmasıyla finanse edilir. Açık büyürse borçlanma ihtiyacı ve faiz üzerindeki baskı artar; para politikası sıkıyken maliye gevşekse enflasyonla mücadele zorlaşır ve faizin daha uzun süre yüksek kalması gerekebilir. Para ve maliye politikasının aynı yönde (sıkı-sıkı) olmasına <i>uyumlu politika bileşimi</i> denir. OVP, bütçe açığının GSYH'ye oranını 2027'de %3,5, 2029'da %2,8 hedefliyor.</p></details>
+
+<details class="acc"><summary>Kur, enerji ve dış denge</summary>
+<p>Türkiye enerjide ithalata bağımlıdır; OVP 2026 için enerji ithalatı tahminini 71 milyar dolara yükseltti ve Brent varsayımını 64,3 dolardan 89,3 dolara çıkardı. Petrol fiyatı ya da kur yükselince ithalat maliyeti, cari açık ve enflasyon artar (<i>kur geçişkenliği</i>). Piyasa katılımcıları 2026 cari açığını 44,4, 2027'yi 42,7 milyar dolar bekliyor.</p></details>
+
+<h2>Ne bekleniyor, hangi araç kullanılabilir?</h2>
+<div class="panel tw"><table>
+<tr><th>Alan</th><th>Şu an</th><th>Beklenen / duyurulan</th><th>Ne zaman</th></tr>
+<tr><td><b>Para politikası</b> (TCMB faizi)</td><td>Politika faizi %36. Gecelik borç verme %39, borçlanma %34,5. TCMB 10 Aralık'ta faizi sabit tuttu; ana enflasyon eğiliminin gerilediğini, iç talebin zayıf seyrettiğini ve küresel belirsizliğin arttığını belirtti.</td><td>Anket katılımcıları ilk indirimi üçüncü toplantıda (%34,82'ye) ve 2027 sonu politika faizini %29,23 bekliyor. Bu bir beklenti, karar değil.</td><td>PPK özeti 17 Aralık 2026; sonraki karar 21 Ocak 2027</td></tr>
+<tr><td><b>Likidite ve fonlama</b></td><td>TCMB 26 Kasım'da bir hafta vadeli repo ihalelerine geçici ara verdi; bankalar fiilen %39'dan fonlandı.</td><td>Faiz koridoru ve repo ihalesi kararları, küresel risk iştahına göre ayarlanabilen araçlardır.</td><td>Her PPK ve gerektiğinde</td></tr>
+<tr><td><b>Maliye politikası</b></td><td>2026 bütçe açığı hedefi GSYH'nin yaklaşık %3,1'i (OVP). KDV: %1 / %10 / %20.</td><td>2027 bütçe açığı hedefi %3,5 (yaklaşık 3,9 trilyon TL), 2029'da %2,8. 2027 için KDV ya da ÖTV artışı duyurusu <b>bulamadım</b>; 2027 Yıllık Programı ve Resmî Gazete'ye bak.</td><td>Yıllık Program, Resmî Gazete</td></tr>
+<tr><td><b>Gelir politikası</b></td><td>2026 asgari ücret brüt 33.030, net 28.075,50 TL (%27 artış).</td><td>2027 asgari ücret henüz <b>açıklanmadı</b>; komisyon 9 Aralık'ta toplandı, karar 31 Aralık'a kadar bekleniyor. Memur ve emekli artışı Aralık enflasyonuyla belli olacak.</td><td>Aralık sonu; Ocak başı</td></tr>
+<tr><td><b>Büyüme ve istihdam</b> (OVP)</td><td>2026 büyüme tahmini %3,3.</td><td>Büyüme 2027 %4,2, 2028 %4,6, 2029 %5. İşsizlik 2027 %8, 2028 %7,8, 2029 %7,6. Cari açık/GSYH 2027 %1,9.</td><td>OVP 2027-2029</td></tr>
+</table></div>
+
+<h2>Hesaplayıcılar</h2>
+<div class="hes">
+<div class="panel"><h3>Fiyat projeksiyonu</h3>
+
+<label>Bugünkü fiyat (TL)</label><input id="pFiyat" type="number" value="1000" min="0">
+<label>Senaryo</label><select id="pSen"><option value="anket">Anket beklentisi (%24,11 sonra %18,58)</option><option value="ovp">OVP hedefi (%21, %13,5, %9)</option><option value="mevcut">Güncel yıllık enflasyon sürerse (%30,08)</option><option value="ozel">Kendi oranım</option></select>
+<label>Kendi oranım (%)</label><input id="pOran" type="number" value="25" step="0.1">
+<div class="sonuc" id="pSon"></div></div>
+<div class="panel"><h3>KDV oranı değişirse</h3>
+<label>KDV dahil fiyat (TL)</label><input id="kFiyat" type="number" value="1200" min="0">
+<label>Eski oran (%)</label><input id="kEski" type="number" value="20"><label>Yeni oran (%)</label><input id="kYeni" type="number" value="18">
+<div class="sonuc" id="kSon"></div></div>
+<div class="panel"><h3>İşveren maliyeti (teşviksiz)</h3>
+<label>Brüt aylık ücret (TL)</label><input id="sBrut" type="number" value="33030" min="0">
+<div class="sonuc" id="sSon"></div></div>
+</div>
+
+<h2>Kaynaklar</h2>
+<p class="muted" style="font-size:14px">Resmî teyit için: <a href="https://www.tcmb.gov.tr" target="_blank" rel="noopener">TCMB</a> (faiz kararları, Piyasa Katılımcıları Anketi), <a href="https://data.tuik.gov.tr" target="_blank" rel="noopener">TÜİK</a> (TÜFE, ÜFE), <a href="https://www.sbb.gov.tr" target="_blank" rel="noopener">Strateji ve Bütçe Başkanlığı</a> (OVP), <a href="https://www.sgk.gov.tr" target="_blank" rel="noopener">SGK</a>, <a href="https://www.gib.gov.tr" target="_blank" rel="noopener">Gelir İdaresi</a> (vergi oranları). Rakamları haber kaynaklarından derledim; sınav, vergi ya da iş kararında resmî sitedeki değeri esas al.</p>
+<p class="not">Bu sayfa genel bilgidir; yatırım, vergi ya da hukuk tavsiyesi değildir. Beklentiler ve hedefler tahmindir, gerçekleşmeleri garanti edilmez.</p>
+
+</div>
+<script>
+var V={
+ faiz:36,gv:39,gb:34.5,tufeA:1.11,tufeY:30.08,ort12:31.13,ufe:28.0,cekirdek:27.92,
+ anket:{y26:29.93,a12:24.11,a24:18.58,y5:12.32},ovp:{y26:28.4,y27:21,y28:13.5,y29:9},
+ asgBrut:33030,asgNet:28075.5
+};
+function pc(x){return x.toLocaleString("tr-TR",{maximumFractionDigits:2})}
+document.getElementById("gost").innerHTML=[
+ ["Politika faizi",pc(V.faiz)+" %","10 Aralık 2026 kararı"],
+ ["Yıllık TÜFE",pc(V.tufeY)+" %","Kasım 2026, aylık "+pc(V.tufeA)+" %"],
+ ["12 aylık ortalama TÜFE",pc(V.ort12)+" %","Kira artışı üst sınırı"],
+ ["Yİ-ÜFE (yıllık)",pc(V.ufe)+" %","Kasım 2026"],
+ ["Çekirdek enflasyon (C)",pc(V.cekirdek)+" %","Yıllık, Kasım 2026"],
+ ["Yıl sonu enflasyon beklentisi",pc(V.anket.y26)+" %","TCMB anketi, Aralık"],
+ ["12 ay sonrası beklenti",pc(V.anket.a12)+" %","TCMB anketi, Aralık"],
+
+ ["Asgari ücret (2026)",V.asgBrut.toLocaleString("tr-TR")+" ₺ brüt","Net "+V.asgNet.toLocaleString("tr-TR")+" ₺"]
+].map(function(g){return '<div class="kart"><div class="e">'+g[0]+'</div><div class="d">'+g[1]+'</div><div class="a">'+g[2]+'</div></div>'}).join("");
+function grup(ad,a,b){var m=Math.max(a||0,b||0,1);
+ function r(t,v,c){return v==null?"":'<div class="r"><span>'+t+'</span><div class="t"><div class="f '+c+'" style="width:'+(v/m*100)+'%"></div></div><em>'+pc(v)+'</em></div>'}
+ return '<div class="gb"><b>'+ad+'</b>'+r("OVP",a,"a")+r("Anket",b,"b")+'</div>'}
+document.getElementById("enfGraf").innerHTML=grup("2026 sonu",V.ovp.y26,V.anket.y26)+grup("2027 (anket: 12 ay sonrası)",V.ovp.y27,V.anket.a12)+grup("2028 (anket: 24 ay sonrası)",V.ovp.y28,V.anket.a24)+grup("2029",V.ovp.y29,null);
+var rx=((1+V.faiz/100)/(1+V.tufeY/100)-1)*100,re=((1+V.faiz/100)/(1+V.anket.a12/100)-1)*100,rf=((1+V.gv/100)/(1+V.tufeY/100)-1)*100;
+function b3(t,v,c){return '<div class="bar"><b><span>'+t+'</span><span>'+pc(v)+' %</span></b><div class="track"><div class="fill" style="width:'+(v/40*100)+'%;background:'+c+'"></div></div></div>'}
+document.getElementById("faizGraf").innerHTML=b3("Politika faizi",V.faiz,"var(--c1)")+b3("Yıllık TÜFE (gerçekleşen)",V.tufeY,"var(--c2)")+b3("12 ay sonrası enflasyon beklentisi",V.anket.a12,"var(--c3)")+b3("Reel faiz (gerçekleşen TÜFE'ye göre)",rx,"var(--up)")+b3("Reel faiz (beklentiye göre)",re,"var(--up)");
+document.getElementById("faizNot").textContent="Reel faiz ≈ (1 + faiz) / (1 + enflasyon) − 1. Politika faizi %36 iken gerçekleşen TÜFE'ye göre yaklaşık %"+pc(rx)+", beklentiye göre %"+pc(re)+". Bankalar fiilen %39'dan fonlanıyorsa gerçekleşen TÜFE'ye göre reel faiz yaklaşık %"+pc(rf)+" olur.";
+function proje(){var f=+document.getElementById("pFiyat").value||0,s=document.getElementById("pSen").value,o=+document.getElementById("pOran").value||0;
+ var yol={anket:[V.anket.a12,V.anket.a24],ovp:[V.ovp.y27,V.ovp.y28,V.ovp.y29],mevcut:[V.tufeY,V.tufeY,V.tufeY],ozel:[o,o,o]}[s],h="",p=f;
+ yol.forEach(function(r,i){p=p*(1+r/100);h+="<div>"+(i+1)+". yıl sonu (%"+pc(r)+" artışla): <b>"+p.toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺</b></div>"});
+ document.getElementById("pSon").innerHTML=h+'<div class="muted" style="font-size:13px">Yaklaşık hesaptır; ikinci yıl oranı anket için "24 ay sonrası" yıllık enflasyon beklentisidir.</div>'}
+function kdv(){var f=+document.getElementById("kFiyat").value||0,e=+document.getElementById("kEski").value||0,y=+document.getElementById("kYeni").value||0,net=f/(1+e/100),yeni=net*(1+y/100);
+ document.getElementById("kSon").innerHTML="KDV hariç fiyat: <b>"+pc(net)+" ₺</b><br>Yeni KDV dahil fiyat: <b>"+pc(yeni)+" ₺</b> ("+pc((yeni/f-1)*100)+" %)<br><span class='muted' style='font-size:13px'>Satıcının KDV hariç fiyatını değiştirmediği varsayılır.</span>"}
+
+function sgk(){var b=+document.getElementById("sBrut").value||0;
+ document.getElementById("sSon").innerHTML="İşçi kesintisi (SGK %14 + işsizlik %1): <b>"+pc(b*.15)+" ₺</b><br>İşveren payı (SGK %21,75 + işsizlik %2): <b>"+pc(b*.2375)+" ₺</b><br>İşverene toplam maliyet: <b>"+pc(b*1.2375)+" ₺</b><br><span class='muted' style='font-size:13px'>Gelir ve damga vergisi ile teşvikler dahil değildir.</span>"}
+["pFiyat","pSen","pOran"].forEach(function(i){document.getElementById(i).addEventListener("input",proje)});
+["kFiyat","kEski","kYeni"].forEach(function(i){document.getElementById(i).addEventListener("input",kdv)});
+document.getElementById("sBrut").addEventListener("input",sgk);
+proje();kdv();sgk();
+</script>
+</body>
+</html>
