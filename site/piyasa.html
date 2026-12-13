@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Piyasalar – Ticaret Radarı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="ortak.css">
+<style>
+.spark{color:var(--muted);margin-top:6px}
+.spark.up{color:var(--up)}.spark.down{color:var(--down)}
+#buyuk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;position:relative}
+#buyuk svg{width:100%;height:auto;display:block}
+#ipucu{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);border-radius:8px;padding:4px 8px;font-size:13px;display:none}
+.ist{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.ist div{font-size:13px;color:var(--muted)}.ist b{display:block;font-size:17px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="ust"><a href="index.html">Haberler</a><a href="piyasa.html" class="on">Piyasalar</a><a href="ekonomi.html">Ekonomi ve politika</a></nav>
+<h1>Piyasalar</h1>
+<p class="sub" id="upd">Yükleniyor…</p>
+<div class="row" id="gruplar"></div>
+<div class="grid" id="kartlar"></div>
+<div id="buyuk" hidden>
+  <h2 id="bBaslik" style="margin:0 0 8px"></h2>
+  <div class="row" id="araclar"></div>
+  <div id="grafik"></div>
+  <div id="ipucu"></div>
+  <div class="ist" id="ist"></div>
+</div>
+<div id="tcmb"></div>
+
+<h2>Borsa ve fiyat grafikleri nasıl okunur?</h2>
+<details class="acc" open><summary>1. Temel: eksenler, zaman dilimi ve ölçek</summary>
+<p>Yatay eksen zamanı, dikey eksen fiyatı gösterir. Aynı varlık günlük, haftalık ya da dakikalık dilimle çizildiğinde farklı hikâye anlatır: kısa dilim gürültü, uzun dilim eğilim gösterir. Yüzde değişimleri karşılaştırmak için <b>logaritmik ölçek</b> uygundur, çünkü eşit yüzde hareketler eşit uzaklıkta görünür; doğrusal ölçekte yüksek fiyat seviyelerindeki hareket olduğundan küçük görünür. Dikey ekseni sıfırdan başlatmamak küçük hareketleri büyük gösterebilir, bu yüzden her zaman eksen aralığına bak.</p></details>
+<details class="acc"><summary>2. Grafik türleri: çizgi, çubuk ve mum</summary>
+<p><b>Çizgi grafik</b> yalnızca kapanış fiyatlarını birleştirir, eğilimi görmek için en sade yoldur (bu sayfadaki grafik). <b>Çubuk (OHLC)</b> ve <b>mum (Japon mumu)</b> grafiği bir dönemin dört fiyatını gösterir: açılış, en yüksek, en düşük, kapanış. Mumun gövdesi açılış ile kapanış arasını, ince çizgiler (fitil ya da gölge) dönemin en yüksek ve en düşük fiyatlarını gösterir. Çoğu platformda kapanış açılıştan yüksekse mum yeşil (bazılarında içi boş), düşükse kırmızıdır; bazı platformlarda renkler tersine olabilir, o yüzden platformun açıklamasına bak.</p>
+<svg viewBox="0 0 380 180" width="100%" style="max-width:420px" role="img" aria-label="Yükselen ve düşen mum anatomisi">
+<line x1="90" y1="20" x2="90" y2="160" stroke="#0f9d58" stroke-width="2"/><rect x="72" y="55" width="36" height="70" fill="#0f9d58"/>
+<line x1="260" y1="20" x2="260" y2="160" stroke="#d93025" stroke-width="2"/><rect x="242" y="55" width="36" height="70" fill="#d93025"/>
+<g font-size="11" fill="currentColor"><text x="115" y="24">En yüksek</text><text x="115" y="59">Kapanış</text><text x="115" y="129">Açılış</text><text x="115" y="164">En düşük</text>
+<text x="285" y="59">Açılış</text><text x="285" y="129">Kapanış</text><text x="62" y="176">Yükselen mum</text><text x="232" y="176">Düşen mum</text></g></svg></details>
+<details class="acc"><summary>3. Mum formasyonları</summary>
+<ul><li><b>Doji:</b> açılış ve kapanış neredeyse aynı; alıcı ve satıcı dengede, kararsızlık.</li>
+<li><b>Çekiç ve kayan yıldız:</b> uzun tek fitil; fiyat bir yöne itilmiş ama geri dönmüş. Düşüş trendinin sonunda çekiç, yükseliş sonunda kayan yıldız olası dönüş uyarısı sayılır.</li>
+<li><b>Yutan mum:</b> bir mumun gövdesi öncekini tamamen kapatır; trend yönünün değişebileceğine işaret eder.</li></ul>
+<p>Tek formasyon kesin sinyal değildir; bağlam (trend, hacim, destek-direnç) birlikte okunur.</p></details>
+<details class="acc"><summary>4. Trend, destek ve direnç</summary>
+<p><b>Yükseliş trendinde</b> tepeler ve dipler yükselir, <b>düşüşte</b> alçalır, <b>yatay piyasada</b> fiyat bant içinde gider. <b>Destek</b>, fiyatın birkaç kez düşüp geri döndüğü seviye (alıcıların yoğun olduğu bölge); <b>direnç</b> ise yükselişin tekrar tekrar durduğu seviyedir. Fiyat bu seviyeleri hacimle aşarsa <b>kırılım</b>, kısa süre sonra geri dönerse <b>sahte kırılım</b> denir. Kırılan direnç çoğu zaman yeni destek gibi davranır.</p></details>
+<details class="acc"><summary>5. Hacim</summary>
+<p>Hacim, işlem gören adet ya da tutardır. Fiyat hareketini hacim <i>teyit eder</i>: yükseliş artan hacimle geliyorsa daha güvenilir, düşük hacimli sıçrama ise zayıf kabul edilir. Düşük hacimli (likiditesi düşük) hisselerde küçük emirler fiyatı fazla oynatabilir ve istediğin fiyattan çıkmak zorlaşabilir.</p></details>
+<details class="acc"><summary>6. Hareketli ortalamalar (SMA ve EMA)</summary>
+<p>Basit hareketli ortalama (SMA) son N günün kapanışlarının ortalamasıdır. Üstel hareketli ortalama (EMA) yakın günlere daha çok ağırlık verir. 20 günlük kısa, 50 günlük orta, 200 günlük uzun vadeli eğilimi gösterir. Yukarıdaki büyük grafikte "20 günlük ortalama" düğmesiyle çizebilirsin. Fiyat ortalamanın üzerindeyse eğilim yukarı, altındaysa aşağı yorumlanır. Kısa ortalamanın uzunu yukarı kesmesine <b>altın çapraz</b> (örneğin 50 günlük, 200 günlüğü yukarı keser), aşağı kesmesine <b>ölüm çaprazı</b> denir. Ortalamalar geçmiş veriden hesaplandığı için <b>gecikmeli</b> göstergelerdir; yatay piyasada sık yanlış sinyal verir.</p></details>
+<details class="acc"><summary>7. Momentum göstergeleri: RSI, MACD, Bollinger</summary>
+<p><b>RSI</b> (0-100), son dönemdeki yükseliş ve düşüşlerin oranını ölçer; 70 üzeri "aşırı alım", 30 altı "aşırı satım" bölgesi kabul edilir, ancak güçlü trendlerde fiyat bu bölgelerde uzun süre kalabilir. <b>MACD</b>, 12 ve 26 günlük EMA'nın farkıdır; sinyal çizgisini (9 günlük EMA) kesmesi momentum değişimi olarak okunur. <b>Bollinger bantları</b> 20 günlük ortalamanın iki standart sapma üstü ve altıdır; bantların daralması oynaklığın düştüğünü, genişlemesi arttığını gösterir. Hiçbiri tek başına yeterli değildir.</p></details>
+<details class="acc"><summary>8. Getiri, kur ve altın hesapları</summary>
+<ul><li><b>Yüzde değişim</b> = (son fiyat / ilk fiyat − 1) × 100. %50 düşen varlığın başa dönmesi için %100 yükselmesi gerekir.</li>
+<li><b>Kur (parite):</b> USD/TL yükseliyorsa dolar pahalanıyor, TL değer kaybediyor demektir. EUR/USD yükseliyorsa euro dolara karşı güçleniyor.</li>
+<li><b>Gram altın (TL)</b> = ons altın (USD) × USD/TL ÷ 31,1035. Ons düşse bile kur yükselirse gram altın TL cinsinden artabilir; bu yüzden altın hem küresel fiyata hem kura bağlıdır.</li>
+<li><b>Reel getiri</b> ≈ nominal getiri − enflasyon. TL'de %30 kazanan varlık, enflasyon %30 ise alım gücünü yalnızca korumuştur.</li>
+<li>Endeksler (BIST 100) hisse sepetini temsil eder; tek hisse endeksten çok farklı davranabilir. Bedelsiz sermaye artırımı ve temettü fiyatı teknik olarak değiştirir, grafik "düzeltilmiş fiyatla" çizilmiyorsa sahte düşüş gibi görünebilir.</li></ul></details>
+<details class="acc"><summary>9. Sık yapılan hatalar</summary>
+<ul><li>Geçmişteki bir formasyonun tekrarlanacağını varsaymak; geçmiş performans gelecek getiriyi garanti etmez.</li>
+<li>Tek göstergeye ya da tek zaman dilimine bakmak.</li>
+<li>Grafiğe ölçek ya da dönem seçerek istenen hikâyeyi görmek (sadece yükselen dönemi kesmek gibi).</li>
+<li>Gecikmeli fiyatı anlık sanmak. Bu sayfadaki fiyatlar saatliktir ve gecikmeli olabilir, işlem kararı için kullanma.</li></ul></details>
+<p class="not">Bu sayfa eğitim amaçlı genel bilgidir; yatırım tavsiyesi değildir. Fiyatlar Yahoo Finance'in herkese açık arayüzünden ve TCMB'den alınır, gecikmeli ya da eksik olabilir. Yatırım fonları (TEFAS) bu sürümde yoktur.</p>
+</div>
+<script>
+var D=null,gi=0,sec=null,aralik=66,sma=false;
+var BIRIM={TL:" ₺",USD:" $","%":" %",puan:""};
+function fmt(x,b){var d=(b==="USD"&&Math.abs(x)<10)||(b==="TL"&&Math.abs(x)<100)||b==="%"?2:2;return x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:Math.abs(x)<10?4:2})}
+function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function spark(v){var n=v.slice(-60),mn=Math.min.apply(0,n),mx=Math.max.apply(0,n),w=120,h=36,r=mx-mn||1;
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="36" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" points="'+n.map(function(y,i){return (i/(n.length-1)*w).toFixed(1)+","+(h-2-(y-mn)/r*(h-4)).toFixed(1)}).join(" ")+'"/></svg>'}
+function yon(x){return x==null?"":x>=0?"up":"down"}
+function kartlar(){
+  var g=D.gruplar[gi],el=document.getElementById("kartlar");
+  el.innerHTML=g.varliklar.map(function(v,i){
+    var c=v.degisim==null?"":(v.degisim>=0?"+":"")+v.degisim.toLocaleString("tr-TR")+" %";
+    return '<button class="kart" data-i="'+i+'" aria-pressed="'+(sec===v.kod)+'"><div class="e">'+esc(v.ad)+(v.eski?" (eski veri)":"")+'</div><div class="d">'+fmt(v.fiyat,v.birim)+(BIRIM[v.birim]||"")+'</div><div class="a '+yon(v.degisim)+'">'+c+' günlük</div><div class="spark '+yon(v.degisim)+'">'+spark(v.kapanis)+'</div></button>'}).join("");
+}
+function sma20(k){return k.map(function(_,i){if(i<19)return null;var s=0;for(var j=i-19;j<=i;j++)s+=k[j];return s/20})}
+function buyuk(){
+  var g=D.gruplar[gi].varliklar.filter(function(v){return v.kod===sec})[0];
+  var kutu=document.getElementById("buyuk");
+  if(!g){kutu.hidden=true;return}
+  kutu.hidden=false;document.getElementById("bBaslik").textContent=g.ad+" ("+g.kod+")";
+  var n=Math.min(aralik,g.kapanis.length),k=g.kapanis.slice(-n),t=g.tarihler.slice(-n),m=sma20(g.kapanis).slice(-n);
+  var all=k.concat(sma?m.filter(function(x){return x!=null}):[]),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),pad=(mx-mn||1)*.06;mn-=pad;mx+=pad;
+  var W=760,H=300,L=62,R=12,Tp=12,B=28;
+  function X(i){return L+i/(k.length-1)*(W-L-R)}function Y(v){return Tp+(1-(v-mn)/(mx-mn))*(H-Tp-B)}
+  var s='<svg id="svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(g.ad)+' fiyat grafiği">';
+  for(var i=0;i<=4;i++){var v=mn+(mx-mn)*i/4,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" opacity=".12"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">'+fmt(v,g.birim)+'</text>'}
+  [0,Math.floor((k.length-1)/2),k.length-1].forEach(function(i){var d=t[i].split("-");s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(i===0?"start":i===k.length-1?"end":"middle")+'" font-size="11" fill="currentColor" opacity=".7">'+d[2]+"."+d[1]+"."+d[0]+'</text>'});
+  var renk=k[k.length-1]>=k[0]?"var(--up)":"var(--down)";
+  s+='<polygon points="'+X(0)+","+(H-B)+" "+k.map(function(v,i){return X(i)+","+Y(v)}).join(" ")+" "+X(k.length-1)+","+(H-B)+'" fill="'+renk+'" opacity=".12"/>';
+  s+='<polyline fill="none" stroke="'+renk+'" stroke-width="2.2" points="'+k.map(function(v,i){return X(i)+","+Y(v)}).join(" ")+'"/>';
+  if(sma){var pts=m.map(function(v,i){return v==null?null:X(i)+","+Y(v)}).filter(Boolean);if(pts.length>1)s+='<polyline fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4" points="'+pts.join(" ")+'"/>'}
+  s+='<line id="dik" y1="'+Tp+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".35" style="display:none"/></svg>';
+  document.getElementById("grafik").innerHTML=s;
+  var svg=document.getElementById("svg"),tip=document.getElementById("ipucu"),dik=document.getElementById("dik");
+  svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.round((x-L)/(W-L-R)*(k.length-1));
+    if(i<0||i>=k.length)return;dik.setAttribute("x1",X(i));dik.setAttribute("x2",X(i));dik.style.display="";
+    tip.style.display="block";tip.style.left=Math.min(r.width-150,Math.max(0,e.clientX-r.left-60))+"px";tip.style.top="48px";
+    var d=t[i].split("-");tip.textContent=d[2]+"."+d[1]+"."+d[0]+": "+fmt(k[i],g.birim)+(BIRIM[g.birim]||"")};
+  svg.onpointerleave=function(){tip.style.display="none";dik.style.display="none"};
+  var ch=(k[k.length-1]/k[0]-1)*100;
+  document.getElementById("ist").innerHTML=[["Son fiyat",fmt(g.fiyat,g.birim)+(BIRIM[g.birim]||"")],["Seçili dönem değişimi",'<span class="'+yon(ch)+'">'+(ch>=0?"+":"")+ch.toLocaleString("tr-TR",{maximumFractionDigits:2})+" %</span>"],["Dönemin en yükseği",fmt(Math.max.apply(0,k),g.birim)],["Dönemin en düşüğü",fmt(Math.min.apply(0,k),g.birim)]].map(function(a){return "<div>"+a[0]+"<b>"+a[1]+"</b></div>"}).join("");
+  document.getElementById("araclar").innerHTML=[[22,"1 ay"],[66,"3 ay"],[999,"6 ay"]].map(function(a){return '<button class="btn" data-a="'+a[0]+'" aria-pressed="'+(aralik===a[0])+'">'+a[1]+'</button>'}).join("")+'<button class="btn" id="smaB" aria-pressed="'+sma+'">20 günlük ortalama</button>';
+}
+function gruplar(){document.getElementById("gruplar").innerHTML=D.gruplar.map(function(g,i){return '<button class="btn" data-g="'+i+'" aria-pressed="'+(i===gi)+'">'+esc(g.ad)+'</button>'}).join("")}
+function tcmbTablo(){var t=D.tcmb,el=document.getElementById("tcmb");if(!t||!t.kurlar.length){el.innerHTML="";return}
+  el.innerHTML='<h2>TCMB gösterge kurları</h2><div class="panel tw"><table><tr><th>Para birimi</th><th>Döviz alış</th><th>Döviz satış</th></tr>'+t.kurlar.map(function(k){return "<tr><td>"+k.kod+"/TL</td><td>"+k.alis.toLocaleString("tr-TR",{minimumFractionDigits:4})+"</td><td>"+k.satis.toLocaleString("tr-TR",{minimumFractionDigits:4})+"</td></tr>"}).join("")+'</table><p class="muted" style="margin:8px 0 0;font-size:13px">Kaynak: TCMB, tarih '+esc(t.tarih||"")+'</p></div>'}
+function ciz(){gruplar();kartlar();buyuk();tcmbTablo()}
+document.getElementById("gruplar").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(b){gi=+b.dataset.g;sec=null;ciz()}});
+document.getElementById("kartlar").addEventListener("click",function(e){var b=e.target.closest("[data-i]");if(b){sec=D.gruplar[gi].varliklar[+b.dataset.i].kod;ciz();document.getElementById("buyuk").scrollIntoView({behavior:"smooth",block:"nearest"})}});
+document.getElementById("araclar").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(b){aralik=+b.dataset.a;buyuk()}if(e.target.id==="smaB"){sma=!sma;buyuk()}});
+fetch("piyasa.json").then(function(r){return r.json()}).then(function(j){D=j;
+  document.getElementById("upd").textContent="Son güncelleme: "+new Date(j.updated).toLocaleString("tr-TR")+" · fiyatlar gecikmeli olabilir, yatırım tavsiyesi değildir.";ciz()
+}).catch(function(){document.getElementById("upd").textContent="Piyasa verisi henüz oluşmadı. İlk otomatik çalışmadan sonra görünecek."});
+</script>
+</body>
+</html>
