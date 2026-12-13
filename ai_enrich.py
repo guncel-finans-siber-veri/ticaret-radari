@@ -6,7 +6,7 @@ ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
 MODELLER = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 PARTI = 8
 BEKLEME = 6
-YENI_LIMIT = 40
+YENI_LIMIT = 80
 
 # Konu listelerini kendi ders notlarına göre düzenleyebilirsin.
 KONULAR = {
