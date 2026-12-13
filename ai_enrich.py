@@ -1,5 +1,5 @@
+import katalog_test
 import json, os, time, urllib.request, urllib.error, urllib.parse
-
 NEWS = "site/news.json"
 ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
 URL = "https://models.github.ai/inference/chat/completions"
