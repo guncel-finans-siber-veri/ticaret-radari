@@ -14,6 +14,7 @@ FEEDS = {
         ("Anadolu Ajansı – Ekonomi (Türkiye)", "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"),
         ("Habertürk Ekonomi (Türkiye)", "https://www.haberturk.com/rss/ekonomi.xml"),
         ("Bloomberg HT (Türkiye)", "https://www.bloomberght.com/rss"),
+
         ("ECB (Avrupa, resmi)", "https://www.ecb.europa.eu/rss/press.html"),
         ("Federal Reserve (ABD, resmi)", "https://www.federalreserve.gov/feeds/press_all.xml"),
         ("WTO (küresel, resmi)", "https://www.wto.org/library/rss/latest_news_e.xml"),
@@ -30,11 +31,13 @@ FEEDS = {
         ("KDnuggets (küresel)", "https://www.kdnuggets.com/feed"),
         ("FlowingData (küresel)", "https://flowingdata.com/feed"),
         ("Webrazzi (Türkiye)", "https://webrazzi.com/feed/"),
+
         ("TCMB – Yayınlar (Türkiye, resmi)", TCMB + "Yayinlar"),
         ("TCMB – Veriler (Türkiye, resmi)", TCMB + "Veriler"),
     ],
     "siber": [
-        ("USOM (Türkiye, resmi)", "https://www.usom.gov.tr/rss/duyuru.rss"),
+        ("Google Haberler – Siber güvenlik (Türkiye)", "https://news.google.com/rss/search?q=siber+g%C3%BCvenlik+when:7d&hl=tr&gl=TR&ceid=TR:tr"),
+        ("Google Haberler – Siber saldırı (Türkiye)", "https://news.google.com/rss/search?q=siber+sald%C4%B1r%C4%B1+when:7d&hl=tr&gl=TR&ceid=TR:tr"),
         ("ÇözümPark (Türkiye)", "https://www.cozumpark.com/feed/"),
         ("CISA (ABD, resmi)", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
         ("NCSC (İngiltere, resmi)", "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"),
@@ -45,7 +48,8 @@ FEEDS = {
 }
 
 PER_SOURCE = 5
-PER_CATEGORY = 60
+
+PER_CATEGORY = 120
 
 TAGS = {
     "ticaret": [
@@ -53,6 +57,7 @@ TAGS = {
         ("Ders: İhracat-İthalat · Ödeme yöntemleri", ["letter of credit", "trade finance", "swift", "payments", "akreditif", "ödeme sistem"]),
         ("Ders: Uluslararası Ticaret Teorileri · Korumacılık", ["tariff", "duties", "protectionis", "sanction", "export control", "quota", "gümrük vergi", "tarife", "yaptırım", "kota"]),
         ("Ders: Uluslararası Ticaret Teorileri · Ticaret akımları", ["trade deficit", "trade surplus", "exports", "imports", "trade data", "hracat", "thalat", "dış ticaret", "cari açık", "ödemeler dengesi"]),
+        ("Ders: Ticaret Hukuku · Sözleşme ve mevzuat", ["contract", "regulation", "legislation", "lawsuit", "court", "bankruptcy", "sözleşme", "mevzuat", "kanun", "mahkeme", "iflas", "konkordato", "yönetmelik"]),
     ],
     "veri": [
         ("Terim: Zaman serisi", ["time series", "forecast", "zaman serisi", "tahmin"]),
@@ -60,6 +65,7 @@ TAGS = {
         ("Terim: Veri temizleme", ["data cleaning", "missing data", "clean data", "veri temizle"]),
     ],
     "siber": [
+
         ("Terim: Fidye yazılımı", ["ransomware", "fidye"]),
         ("Terim: Kimlik avı (phishing)", ["phishing", "kimlik avı", "oltalama"]),
         ("Terim: Tedarik zinciri saldırısı", ["supply chain", "supply-chain", "tedarik zinciri"]),
@@ -77,6 +83,7 @@ EN_AYLAR = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
 ESKI = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 
+
 def local(tag):
     return tag.split("}")[-1]
 
@@ -92,12 +99,12 @@ def utc(d):
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+
 def parse_date(text):
     text = " ".join((text or "").split())
     if not text:
         return ESKI
     low = text.lower()
-    # 13.12.2026 22:35 veya 13/12/2026
     m = re.search(r"(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\D+(\d{1,2}):(\d{2}))?", text)
     if m:
         try:
@@ -105,12 +112,11 @@ def parse_date(text):
                             int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
         except ValueError:
             pass
-    # 13 Aralık 2026 22:35  /  22 Tem 2026 17:13:31
     m = re.search(r"(\d{1,2})\s+([a-zçğıöşü]{3,})\s+(\d{4})(?:\D+(\d{1,2}):(\d{2}))?", low)
     if m and m.group(2)[:3] in TR_AYLAR:
         return datetime(int(m.group(3)), TR_AYLAR[m.group(2)[:3]], int(m.group(1)),
                         int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
-    # Jul 20, 2026, 10:00:00 AM
+
     m = re.search(r"([a-z]{3})[a-z]*\s+(\d{1,2}),\s+(\d{4})(?:,\s+(\d{1,2}):(\d{2}):\d{2}\s+(am|pm))?", low)
     if m and m.group(1) in EN_AYLAR:
         hour = int(m.group(4) or 0) % 12 + (12 if m.group(6) == "pm" else 0)
@@ -128,6 +134,7 @@ def parse_date(text):
     return ESKI
 
 
+
 def clean(text):
     text = re.sub(r"<[^>]+>", " ", text or "")
     text = re.sub(r"\s+", " ", text).strip()
@@ -143,6 +150,7 @@ def read_feed(source, url):
         if local(el.tag) not in ("item", "entry"):
             continue
         title = child(el, "title")
+
         link = child(el, "link")
         desc = child(el, "description", "summary")
         when = child(el, "pubDate", "published", "updated", "date", "pubdate")
@@ -160,6 +168,7 @@ def read_feed(source, url):
     return items[:PER_SOURCE]
 
 
+
 def tag_for(category, item):
     text = (item["title"] + " " + item["summary"]).lower()
     for label, words in TAGS[category]:
@@ -175,6 +184,7 @@ for category, feeds in FEEDS.items():
         try:
             got = read_feed(source, url)
             news += got
+
             print("OK  ", len(got), source)
         except Exception as e:
             print("HATA", source, "->", e)
