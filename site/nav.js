@@ -1,6 +1,6 @@
 (function () {
   var L = [["index.html", "Haberler"], ["isletme.html", "İşletme"], ["lojistik.html", "Lojistik"], ["yapayzeka.html", "Yapay zekâ"],
-    ["makale.html", "Makaleler"], ["blog.html", "Blog ve etkinlik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"]];
+    ["makale.html", "Makaleler"], ["blog.html", "Blog ve etkinlik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"], ["rapor.html", "Rapor"]];
   var p = location.pathname.split("/").pop() || "index.html";
   if (p.indexOf("yz-") === 0) p = "yapayzeka.html";
   var st = document.createElement("style");
@@ -14,5 +14,4 @@
   }
   n.innerHTML = html;
   for (var i = 1; i < navs.length; i++) navs[i].remove();
-
 })();
