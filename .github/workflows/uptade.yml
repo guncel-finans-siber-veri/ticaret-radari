@@ -33,6 +33,12 @@ jobs:
       - name: Isletme ve lojistik haberleri
         continue-on-error: true
         run: python fetch_extra.py
+      - name: Makale ve blog
+        continue-on-error: true
+        run: python fetch_yayin.py
+      - name: Yapay zeka bolumu
+        continue-on-error: true
+        run: python fetch_yz.py
       - name: Piyasa verilerini cek
         continue-on-error: true
         run: python fetch_markets.py
