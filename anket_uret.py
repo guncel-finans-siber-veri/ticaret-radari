@@ -41,9 +41,15 @@ def indir(url):
 
 def baglam():
     satirlar = []
-    ref = oku("site/referans.json") or {}
-    for k, v in ref.items():
-        satirlar.append("%s: %s" % (k, v))
+    eko = oku("site/ekonomi.json") or {}
+    V = eko.get("V", {})
+    A = V.get("anket", {})
+    et = eko.get("etiket", {})
+    if V:
+        satirlar.append("Politika faizi: %%%s (%s kararı)" % (V.get("faiz"), et.get("faiz", "")))
+        satirlar.append("Yıllık TÜFE: %%%s (%s)" % (V.get("tufeY"), et.get("tufe", "")))
+        satirlar.append("TCMB anketi (%s): yıl sonu TÜFE %%%s, 12 ay sonrası %%%s, 12 ay sonrası dolar/TL %s" % (
+            et.get("anket", ""), A.get("ys"), A.get("a12"), V.get("dolar12")))
     p = oku("site/piyasa.json") or {}
     for g in p.get("gruplar", []):
         for v in g["varliklar"]:
@@ -92,6 +98,61 @@ def temiz(liste):
     return out
 
 
+def tr(x):
+    x = round(float(x), 2)
+    return ("%g" % x).replace(".", ",")
+
+
+def tarih_tr(d):
+    ay = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    y, m, g = d.split("-")
+    return "%d %s %s" % (int(g), ay[int(m) - 1], y)
+
+
+def sonraki_ppk():
+    bugun = simdi.strftime("%Y-%m-%d")
+    gun = []
+    for f in ("site/etkinlikler.json", "site/etkinlikler-oto.json"):
+        for x in (oku(f) or {}).get("etkinlikler", []):
+            if "Para Politikası Kurulu" in x.get("ad", "") and "karar" in x.get("ad", "").lower() and x.get("baslangic", "") >= bugun:
+                gun.append(x["baslangic"])
+    return min(gun) if gun else None
+
+
+def sabit():
+    """Dolar, faiz ve enflasyon sorularını güncel verilerden üretir (yapay zekâ gerekmez)."""
+    import math
+    eko = oku("site/ekonomi.json") or {}
+    V = eko.get("V", {})
+    A = V.get("anket", {})
+    et = eko.get("etiket", {})
+    out = []
+    c = V.get("dolar12")
+    if c:
+        s = max(1, round(c * 0.05))
+        lo = int(math.floor(c / s) * s)
+        out.append({"id": "sabit-dolar-%d-%d" % (lo, s), "soru": "12 ay sonra USD/TL kuru hangi aralıkta olur?",
+                    "secenekler": ["%d TL altı" % lo, "%d–%d TL" % (lo, lo + s), "%d–%d TL" % (lo + s, lo + 2 * s), "%d TL üstü" % (lo + 2 * s)],
+                    "not": "Referans: TCMB Piyasa Katılımcıları Anketi (%s) 12 ay sonrası dolar/TL beklentisi %s TL." % (et.get("anket", ""), tr(c))})
+    f = V.get("faiz")
+    ppk = sonraki_ppk()
+    if f is not None and ppk:
+        out.append({"id": "sabit-faiz-" + ppk, "soru": "%s PPK toplantısında politika faizi ne olur?" % tarih_tr(ppk),
+                    "secenekler": ["Sabit kalır (%%%s)" % tr(f), "1 puan indirim (%%%s)" % tr(f - 1),
+                                   "1,5 puan veya daha fazla indirim", "Artırım"],
+                    "not": "Mevcut politika faizi %%%s (%s kararı). Karar %s tarihinde açıklanacak." % (tr(f), et.get("faiz", ""), tarih_tr(ppk))})
+    a = A.get("a12")
+    if a:
+        s = max(1, round(a / 6))
+        lo = max(0, int(math.floor(a / s) * s) - s)
+        yil = simdi.year + 1 if simdi.month >= 11 else simdi.year
+        out.append({"id": "sabit-enf-%d-%d-%d" % (lo, s, yil), "soru": "%d sonunda yıllık TÜFE enflasyonu ne olur?" % yil,
+                    "secenekler": ["%%%d altı" % lo, "%%%d–%d" % (lo, lo + s), "%%%d–%d" % (lo + s, lo + 2 * s), "%%%d üstü" % (lo + 2 * s)],
+                    "not": "Referans: TCMB anketi 12 ay sonrası %%%s; güncel yıllık TÜFE %%%s (%s)." % (tr(a), tr(V.get("tufeY", 0)), et.get("tufe", ""))})
+    return out
+
+
+
 onceki = indir(ONCEKI)
 if onceki and onceki.get("hafta") == HAFTA and onceki.get("anketler"):
     yaz = onceki
@@ -120,5 +181,7 @@ else:
         yaz = onceki or {"hafta": HAFTA, "uretim": simdi.isoformat(), "anketler": []}
         print("Yeni soru üretilemedi; önceki hafta korunuyor.")
 
+yaz = dict(yaz)
+yaz["anketler"] = sabit() + [a for a in (yaz.get("anketler") or []) if a.get("yz")]
 with open(CIKTI, "w", encoding="utf-8") as f:
     json.dump(yaz, f, ensure_ascii=False)
