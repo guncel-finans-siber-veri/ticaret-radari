@@ -1,5 +1,6 @@
 (function () {
-  var L = [["index.html", "Haberler"], ["isletme.html", "İşletme"], ["lojistik.html", "Lojistik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"]];
+  var L = [["index.html", "Haberler"], ["isletme.html", "İşletme"], ["lojistik.html", "Lojistik"], ["makale.html", "Makaleler"],
+    ["blog.html", "Blog ve etkinlik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"]];
   var p = location.pathname.split("/").pop() || "index.html";
   var st = document.createElement("style");
   st.textContent = ".ust{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.ust a{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none}.ust a.on{background:var(--accent);border-color:var(--accent);color:#fff}";
