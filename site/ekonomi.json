@@ -1,0 +1,70 @@
+{
+ "guncelleme": "2026-12-14T12:00:00+00:00",
+ "tarih": "14 Aralık 2026",
+ "anketYil": 2026,
+ "etiket": {
+  "faiz": "10 Aralık 2026",
+  "tufe": "Kasım 2026",
+  "anket": "Aralık 2026",
+  "asg": "2026"
+ },
+ "V": {
+  "faiz": 36,
+  "gv": 39,
+  "gb": 34.5,
+  "tufeA": 1.11,
+  "tufeY": 30.08,
+  "ort12": 31.13,
+  "ufe": 28.0,
+  "cekirdek": 27.92,
+  "anket": {
+   "ys": 29.93,
+   "a12": 24.11,
+   "a24": 18.58,
+   "y5": 12.32
+  },
+  "ovp": {
+   "2026": 28.4,
+   "2027": 21,
+   "2028": 13.5,
+   "2029": 9
+  },
+  "asgBrut": 33030,
+  "asgNet": 28075.5,
+  "dolar12": 61.89,
+  "yenideger": 25.49
+ },
+ "tablo": [
+  {
+   "alan": "Para politikası (TCMB faizi)",
+   "simdi": "Politika faizi %36. Gecelik borç verme %39, borçlanma %34,5. TCMB 10 Aralık'ta faizi sabit tuttu; ana enflasyon eğiliminin gerilediğini, iç talebin zayıf seyrettiğini ve küresel belirsizliğin arttığını belirtti.",
+   "beklenen": "Anket katılımcıları ilk indirimi üçüncü toplantıda (%34,82'ye) ve 2027 sonu politika faizini %29,23 bekliyor. Bu bir beklenti, karar değil.",
+   "zaman": "PPK özeti 17 Aralık 2026; sonraki karar 21 Ocak 2027"
+  },
+  {
+   "alan": "Likidite ve fonlama",
+   "simdi": "TCMB 26 Kasım'da bir hafta vadeli repo ihalelerine geçici ara verdi; bankalar fiilen %39'dan fonlandı.",
+   "beklenen": "Faiz koridoru ve repo ihalesi kararları, küresel risk iştahına göre ayarlanabilen araçlardır.",
+   "zaman": "Her PPK ve gerektiğinde"
+  },
+  {
+   "alan": "Maliye politikası",
+   "simdi": "2026 bütçe açığı hedefi GSYH'nin yaklaşık %3,1'i (OVP). KDV: %1 / %10 / %20.",
+   "beklenen": "2027 bütçe açığı hedefi %3,5 (yaklaşık 3,9 trilyon TL), 2029'da %2,8. 2027 için KDV ya da ÖTV artışı duyurusu bulamadım; 2027 Yıllık Programı ve Resmî Gazete'ye bak.",
+   "zaman": "Yıllık Program, Resmî Gazete"
+  },
+  {
+   "alan": "Gelir politikası",
+   "simdi": "2026 asgari ücret brüt 33.030, net 28.075,50 TL (%27 artış).",
+   "beklenen": "2027 asgari ücret henüz açıklanmadı; komisyon 9 Aralık'ta toplandı, karar 31 Aralık'a kadar bekleniyor. Memur ve emekli artışı Aralık enflasyonuyla belli olacak.",
+   "zaman": "Aralık sonu; Ocak başı"
+  },
+  {
+   "alan": "Büyüme ve istihdam (OVP)",
+   "simdi": "2026 büyüme tahmini %3,3.",
+   "beklenen": "Büyüme 2027 %4,2, 2028 %4,6, 2029 %5. İşsizlik 2027 %8, 2028 %7,8, 2029 %7,6. Cari açık/GSYH 2027 %1,9.",
+   "zaman": "OVP 2027-2029"
+  }
+ ],
+ "kaynaklar": []
+}

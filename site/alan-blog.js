@@ -113,12 +113,12 @@
       el.innerHTML = etkinlikHtml();
     });
   }
-  Promise.all([j("anketler.json"), j("anketler-ai.json"), j("etkinlikler.json")]).then(function (r) {
+  Promise.all([j("anketler.json"), j("anketler-ai.json"), j("etkinlikler.json"), j("etkinlikler-oto.json")]).then(function (r) {
     D = r[0]; oyUrl = D.oy || "";
     ank = (r[1].anketler || []).concat(D.anketler || []);
 
     var bugun = new Date().toISOString().slice(0, 10);
-    et = (r[2].etkinlikler || []).filter(function (x) { return x.bitis >= bugun; }).sort(function (a, b) { return a.baslangic < b.baslangic ? -1 : 1; });
+    et = (r[2].etkinlikler || []).concat(r[3].etkinlikler || []).filter(function (x) { return x.bitis >= bugun; }).sort(function (a, b) { return a.baslangic < b.baslangic ? -1 : 1; });
     if (!oyUrl) return;
     return fetch(oyUrl).then(function (x) { return x.json(); }).then(function (s) { sonuc = s || {}; }).catch(function () {});
   }).then(baslat);

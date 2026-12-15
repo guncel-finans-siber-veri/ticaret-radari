@@ -48,7 +48,8 @@
     if (f === "k") fK = v; else if (f === "t") fT = v; else fP = v;
     render();
   });
-  fetch("etkinlikler-yz.json").then(function (r) { return r.json(); }).then(function (j) {
+  Promise.all([fetch("etkinlikler-yz.json").then(function (r) { return r.json(); }), fetch("etkinlikler-yz-oto.json").then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (rr) {
+    var j = { etkinlikler: (rr[0].etkinlikler || []).concat(rr[1].etkinlikler || []) };
     var bugun = new Date().toISOString().slice(0, 10);
     et = (j.etkinlikler || []).filter(function (x) { return x.bitis >= bugun; }).sort(function (a, b) { return a.baslangic < b.baslangic ? -1 : 1; });
     render();
