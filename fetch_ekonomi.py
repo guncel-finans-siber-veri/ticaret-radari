@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 CIKTI = "site/ekonomi.json"
 ONCEKI = "https://guncel-finans-siber-veri.github.io/ticaret-radari/ekonomi.json"
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
-MODELLER = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+MODELLER = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]
 SIMDI = datetime.now(timezone.utc)
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 RESMI = ("tcmb.gov.tr", "tuik.gov.tr", "resmigazete.gov.tr", "sbb.gov.tr", "hmb.gov.tr", "csgb.gov.tr", "gib.gov.tr", "sgk.gov.tr")
@@ -19,7 +19,7 @@ SISTEM = (
 
 def istem(bugun):
     return (
-        "Bugün: %s.\nAşağıdaki JSON şemasını en güncel resmî verilerle doldur.\n"
+        "Bugün: @BUGUN@.\nAşağıdaki JSON şemasını en güncel resmî verilerle doldur.\n"
         "{\n"
         ' "faiz": TCMB bir hafta vadeli repo ihale faizi (politika faizi, %),\n'
         ' "gv": TCMB gecelik borç verme faizi (%),\n'
@@ -46,7 +46,7 @@ def istem(bugun):
         'alanlar sırasıyla: "Para politikası (TCMB faizi)", "Likidite ve fonlama", "Maliye politikası", "Gelir politikası", "Büyüme ve istihdam (OVP)"; '
         'her hücre en çok 2 cümle; yalnızca aradığın kaynaklarda bulduğun bilgiler; beklentiyi karar gibi yazma; bulamadığını yazma ]\n'
         "}"
-    ) % bugun
+  ).replace("@BUGUN@", bugun)
 
 
 def oku(yol):
@@ -181,9 +181,7 @@ def main():
                 continue
             break
         except urllib.error.HTTPError as e:
-            print("AI HATA", e.code, model)
-            if e.code == 429:
-                break
+                        print("AI HATA", e.code, model, e.read()[:300])
         except Exception as e:
             print("AI HATA", model, e)
     eski["denendi"] = SIMDI.isoformat()
