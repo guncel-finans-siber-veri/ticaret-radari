@@ -53,6 +53,17 @@ KONULAR = {
         "Soğuk zincir ve özel yük", "Lojistikte dijitalleşme ve otomasyon"]],
 }
 
+YZ = [
+    "Büyük dil modelleri ve üretken yapay zekâ", "Yapay zekâ ajanları ve otomasyon",
+    "Yapay zekâ düzenlemeleri ve etik", "Yapay zekâ güvenliği ve hizalama",
+    "Yapay zekâ çipleri ve altyapı", "Makine öğrenmesi yöntemleri",
+    "Bilgisayarlı görü ve robotik", "Yapay zekâ ve iş dünyası",
+    "Yapay zekâ ve finans", "Açık kaynak modeller"]
+for _k in ("yz", "yz_makale", "yz_blog"):
+    KONULAR[_k] = [(None, x) for x in YZ]
+ALAN_AD["yz"] = "yapay zekâ haberi"
+ALAN_AD["yz_makale"] = "yapay zekâ akademik makalesi"
+ALAN_AD["yz_blog"] = "yapay zekâ şirket ve araştırma blogu"
 SISTEM = (
     "Sen bir üniversite öğrencisine yardım eden bir asistansın. "
     "Her haber için Türkçe, 1-2 cümlelik sade bir özet yaz. Yalnızca verilen başlık ve özetteki "
