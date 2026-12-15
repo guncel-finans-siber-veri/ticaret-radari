@@ -1,5 +1,5 @@
 (function () {
-  var Y = window.ALAN_YARDIM, e = Y.e, ank = [], et = [], sonuc = {}, fAlan = "hepsi", fKapsam = "hepsi", fTur = "hepsi";
+  var Y = window.ALAN_YARDIM, e = Y.e, D = {}, ank = [], et = [], sonuc = {}, fAlan = "hepsi", fKapsam = "hepsi", fTur = "hepsi";
   var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   var ALANLAR = ["Uluslararası ticaret", "Finans ve para politikası", "İşletme ve girişimcilik", "Lojistik", "Siber güvenlik", "Veri analizi ve yapay zekâ"];
   function trt(s) { var d = s.split("-"); return +d[2] + " " + AYLAR[d[1] - 1] + " " + d[0]; }
@@ -22,7 +22,7 @@
     var h = "<h2>Tahmin anketleri</h2>";
     if (!ank.length) return h + '<p class="alt">Henüz anket yok.</p>';
     ank.forEach(function (a) {
-      var s = sonuc[a.id], bars = "";
+      var form = a.form || D.form, csvAdres = a.csv || D.csv, s = sonuc[a.id], bars = "";
       if (s && s.toplam) {
         bars = a.secenekler.map(function (o) {
           var n = s.sayim[o] || 0;
@@ -30,10 +30,11 @@
         }).join("") + '<div class="alt">' + s.toplam + " oy</div>";
       } else bars = "<ul>" + a.secenekler.map(function (o) { return "<li>" + e(o) + "</li>"; }).join("") + "</ul>";
       h += "<h3>" + e(a.soru) + "</h3>" + bars +
-        (a.form ? '<p><a class="btn" href="' + e(a.form) + '" target="_blank" rel="noopener">Oy ver</a></p>' : '<p class="alt">Anket henüz açılmadı.</p>') +
+        (form ? '<p><a class="btn" href="' + e(form) + '" target="_blank" rel="noopener">Oy ver</a></p>' : '<p class="alt">Anket henüz açılmadı.</p>') +
+        (csvAdres ? (s && s.toplam ? "" : '<div class="alt">Henüz oy yok ya da sonuçlar okunamadı.</div>') : '<div class="alt">Sonuçlar, sonuç bağlantısı eklenince görünür.</div>') +
         (a.not ? '<div class="alt">' + e(a.not) + "</div>" : "");
     });
-    return h;
+    return h + '<div class="alt" style="margin-top:8px">Anket sonuçları bilimsel değildir; herkes birden çok kez oy verebilir.</div>';
   }
   function kisa() {
     var h = "<h2>Yaklaşan etkinlikler</h2>";
@@ -98,15 +99,25 @@
     });
   }
   Promise.all([j("anketler.json"), j("etkinlikler.json")]).then(function (r) {
-    ank = r[0].anketler || [];
+    D = r[0]; ank = D.anketler || [];
     var bugun = new Date().toISOString().slice(0, 10);
     et = (r[1].etkinlikler || []).filter(function (x) { return x.bitis >= bugun; }).sort(function (a, b) { return a.baslangic < b.baslangic ? -1 : 1; });
-    return Promise.all(ank.filter(function (a) { return a.csv; }).map(function (a) {
-      return fetch(a.csv).then(function (x) { return x.text(); }).then(function (t) {
-        var s = { sayim: {}, toplam: 0 };
-        csv(t).slice(1).forEach(function (row) { var v = (row[1] || "").trim(); if (v) { s.sayim[v] = (s.sayim[v] || 0) + 1; s.toplam++; } });
+    var adresler = {};
+    ank.forEach(function (a) { var u = a.csv || D.csv; if (u) adresler[u] = 1; });
+    var tablolar = {};
+    return Promise.all(Object.keys(adresler).map(function (u) {
+      return fetch(u).then(function (x) { return x.text(); }).then(function (t) { tablolar[u] = csv(t); }).catch(function () {});
+    })).then(function () {
+      ank.forEach(function (a) {
+        var rows = tablolar[a.csv || D.csv];
+        if (!rows) return;
+        var k = a.kolon || 1, s = { sayim: {}, toplam: 0 };
+        rows.slice(1).forEach(function (row) {
+          var v = (row[k] || "").trim();
+          if (v && a.secenekler.indexOf(v) >= 0) { s.sayim[v] = (s.sayim[v] || 0) + 1; s.toplam++; }
+        });
         sonuc[a.id] = s;
-      }).catch(function () {});
-    }));
+      });
+    });
   }).then(baslat);
 })();
