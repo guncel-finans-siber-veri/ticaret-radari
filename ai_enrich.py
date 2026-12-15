@@ -1,7 +1,7 @@
 import json, os, time, urllib.request, urllib.error
 
 NEWS = "site/news.json"
-ONCEKI = "https://seyganayse.github.io/ticaret-radari/news.json"
+ONCEKI = "https://guncel-finans-siber-veri.github.io/ticaret-radari/news.json"
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
 MODELLER = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 SURUM = 2
