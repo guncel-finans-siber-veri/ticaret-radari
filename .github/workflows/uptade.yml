@@ -30,6 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Haberleri cek
         run: python fetch_news.py
+
       - name: Isletme ve lojistik haberleri
         continue-on-error: true
         run: python fetch_extra.py
@@ -47,6 +48,11 @@ jobs:
         run: python ai_enrich.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Anket sorulari
+        continue-on-error: true
+        run: python anket_uret.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Haftalik rapor
         continue-on-error: true
         run: python rapor.py
@@ -57,4 +63,5 @@ jobs:
         with:
           path: site
       - id: deployment
+
         uses: actions/deploy-pages@v4
