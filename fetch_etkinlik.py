@@ -2,7 +2,7 @@ import json, os, re, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
-MODELLER = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+MODELLER = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"]
 SIMDI = datetime.now(timezone.utc)
 BUGUN = SIMDI.strftime("%Y-%m-%d")
 SON = (SIMDI + timedelta(days=400)).strftime("%Y-%m-%d")
