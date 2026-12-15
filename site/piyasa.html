@@ -121,5 +121,6 @@ fetch("piyasa.json").then(function(r){return r.json()}).then(function(j){D=j;
   document.getElementById("upd").textContent="Son güncelleme: "+new Date(j.updated).toLocaleString("tr-TR")+" · fiyatlar gecikmeli olabilir, yatırım tavsiyesi değildir.";ciz()
 }).catch(function(){document.getElementById("upd").textContent="Piyasa verisi henüz oluşmadı. İlk otomatik çalışmadan sonra görünecek."});
 </script>
+  <script src="nav.js"></script>
 </body>
 </html>
