@@ -1,91 +1,96 @@
-import json, os, re, urllib.request
+import json, re, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin
 
+
+def gne(q):
+    return "https://news.google.com/rss/search?q=%s&hl=en-US&gl=US&ceid=US:en" % urllib.parse.quote_plus(q + " when:14d")
+
+
 TCMB = "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Bottom+Menu/Diger/RSS/"
+# Her kaynak için adresler sırayla denenir, ilk çalışan kullanılır.
+BLOG = [
+    ("TCMB – Yayınlar (Türkiye, resmi)", [TCMB + "Yayinlar"]),
+    ("TCMB – Basın Duyuruları (Türkiye, resmi)", [TCMB + "Basin+Duyurulari"]),
 
-FEEDS = {
-    "ticaret": [
-        ("TCMB – Basın Duyuruları (Türkiye, resmi)", TCMB + "Basin+Duyurulari"),
-        ("TCMB – Başkan'ın Konuşmaları (Türkiye, resmi)", TCMB + "Baskanin+Konusmalari"),
-        ("TCMB – Yayınlar (Türkiye, resmi)", TCMB + "Yayinlar"),
-        ("Anadolu Ajansı – Ekonomi (Türkiye)", "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"),
-        ("Habertürk Ekonomi (Türkiye)", "https://www.haberturk.com/rss/ekonomi.xml"),
-        ("Bloomberg HT (Türkiye)", "https://www.bloomberght.com/rss"),
+    ("TCMB – Başkan'ın Konuşmaları (Türkiye, resmi)", [TCMB + "Baskanin+Konusmalari"]),
+    ("TCMB – PPK Kararları (Türkiye, resmi)", [TCMB + "PPK+Kararlari"]),
+    ("ECB Blog (Avrupa, resmi)", ["https://www.ecb.europa.eu/rss/blog.html"]),
+    ("FEDS Notes (ABD, resmi)", ["https://www.federalreserve.gov/feeds/feds_notes.xml"]),
+    ("BIS Araştırma Makaleleri (küresel, resmi)", ["https://www.bis.org/doclist/bis_fsi_publs.rss"]),
+    ("BIS Yönetim Konuşmaları (küresel, resmi)", ["https://www.bis.org/doclist/mgmtspeeches.rss"]),
+    ("BIS Papers (küresel, resmi)", ["https://www.bis.org/doclist/bispapers.rss"]),
+    ("IMF Blog (küresel, resmi)", ["https://www.imf.org/en/Blogs/rss?language=eng", gne("site:imf.org blog")]),
+    ("Dünya Bankası Blogları (küresel, resmi)", ["https://blogs.worldbank.org/en/rss", gne("site:blogs.worldbank.org")]),
+]
+ALANLAR = [
+    ("Uluslararası ticaret", "international trade export", "ihracat dış ticaret"),
+    ("İşletme ve girişimcilik", "business management entrepreneurship", "işletme yönetimi girişimcilik"),
+    ("Lojistik ve tedarik zinciri", "logistics supply chain", "lojistik tedarik zinciri"),
+    ("Veri analizi ve yapay zekâ", "data analytics machine learning", "veri analizi yapay zeka"),
+    ("Siber güvenlik", "cybersecurity", "siber güvenlik"),
 
-        ("ECB (Avrupa, resmi)", "https://www.ecb.europa.eu/rss/press.html"),
-        ("Federal Reserve (ABD, resmi)", "https://www.federalreserve.gov/feeds/press_all.xml"),
-        ("WTO (küresel, resmi)", "https://www.wto.org/library/rss/latest_news_e.xml"),
-        ("BBC Business (küresel)", "https://feeds.bbci.co.uk/news/business/rss.xml"),
-        ("CNBC (küresel)", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
-        ("The Economist (küresel)", "https://www.economist.com/finance-and-economics/rss.xml"),
-        ("The Guardian Business (küresel)", "https://www.theguardian.com/business/rss"),
-        ("Wall Street Journal (küresel)", "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed"),
-        ("Financial Times (küresel)", "https://www.ft.com/global-economy?format=rss"),
-        ("Bloomberg Economics (küresel)", "https://www.bloomberg.com/feeds/economics/news.rss"),
-    ],
-    "veri": [
-        ("Towards Data Science (küresel)", "https://towardsdatascience.com/feed"),
-        ("KDnuggets (küresel)", "https://www.kdnuggets.com/feed"),
-        ("FlowingData (küresel)", "https://flowingdata.com/feed"),
-        ("Webrazzi (Türkiye)", "https://webrazzi.com/feed/"),
+    ("Para politikası ve finans", "monetary policy inflation finance", "para politikası enflasyon finans"),
+]
+BLOG_TAGS = [
+    ("Para politikası ve faiz", ["politika faiz", "ppk", "para politikası", "monetary policy", "interest rate", "faiz"]),
+    ("Enflasyon ve fiyatlar", ["enflasyon", "inflation", "fiyat"]),
+    ("Finansal istikrar ve bankacılık", ["finansal istikrar", "financial stability", "banka", "bank", "kredi"]),
+    ("Döviz kuru ve rezervler", ["kur", "rezerv", "exchange rate", "reserves", "döviz"]),
+    ("Dış ticaret ve cari işlemler", ["cari", "ödemeler dengesi", "dış ticaret", "current account", "trade"]),
+    ("Büyüme ve iktisadi faaliyet", ["büyüme", "growth", "gsyh", "gdp", "iktisadi faaliyet"]),
+    ("Ödeme sistemleri ve dijital para", ["ödeme", "payment", "dijital", "digital euro", "cbdc", "stablecoin"]),
+    ("Kalkınma ve yoksulluk", ["poverty", "development", "inequality", "jobs", "education", "yoksulluk", "kalkınma"]),
+    ("İklim ve enerji", ["climate", "energy", "carbon", "emission", "iklim", "enerji"]),
+    ("Kamu maliyesi ve borç", ["fiscal", "public debt", "debt", "tax", "public finance", "borç", "bütçe", "vergi"]),
+]
+BASLANGIC = (datetime.now(timezone.utc) - timedelta(days=550)).strftime("%Y-%m-%d")
+TR_AYLAR = {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11, "ara": 12}
 
-        ("TCMB – Yayınlar (Türkiye, resmi)", TCMB + "Yayinlar"),
-        ("TCMB – Veriler (Türkiye, resmi)", TCMB + "Veriler"),
-    ],
-    "siber": [
-        ("Google Haberler – Siber güvenlik (Türkiye)", "https://news.google.com/rss/search?q=siber+g%C3%BCvenlik+when:7d&hl=tr&gl=TR&ceid=TR:tr"),
-        ("Google Haberler – Siber saldırı (Türkiye)", "https://news.google.com/rss/search?q=siber+sald%C4%B1r%C4%B1+when:7d&hl=tr&gl=TR&ceid=TR:tr"),
-        ("ÇözümPark (Türkiye)", "https://www.cozumpark.com/feed/"),
-        ("CISA (ABD, resmi)", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
-        ("NCSC (İngiltere, resmi)", "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"),
-        ("BleepingComputer (küresel)", "https://www.bleepingcomputer.com/feed/"),
-        ("The Hacker News (küresel)", "https://feeds.feedburner.com/TheHackersNews"),
-        ("Krebs on Security (küresel)", "https://krebsonsecurity.com/feed/"),
-    ],
-}
-
-PER_SOURCE = 5
-
-PER_CATEGORY = 120
-
-TAGS = {
-    "ticaret": [
-        ("Ders: İhracat-İthalat · Incoterms", ["shipping", "freight", "container", "suez", "red sea", "incoterm", "vessel", "navlun", "konteyner", "lojistik"]),
-        ("Ders: İhracat-İthalat · Ödeme yöntemleri", ["letter of credit", "trade finance", "swift", "payments", "akreditif", "ödeme sistem"]),
-        ("Ders: Uluslararası Ticaret Teorileri · Korumacılık", ["tariff", "duties", "protectionis", "sanction", "export control", "quota", "gümrük vergi", "tarife", "yaptırım", "kota"]),
-        ("Ders: Uluslararası Ticaret Teorileri · Ticaret akımları", ["trade deficit", "trade surplus", "exports", "imports", "trade data", "hracat", "thalat", "dış ticaret", "cari açık", "ödemeler dengesi"]),
-        ("Ders: Ticaret Hukuku · Sözleşme ve mevzuat", ["contract", "regulation", "legislation", "lawsuit", "court", "bankruptcy", "sözleşme", "mevzuat", "kanun", "mahkeme", "iflas", "konkordato", "yönetmelik"]),
-    ],
-    "veri": [
-        ("Terim: Zaman serisi", ["time series", "forecast", "zaman serisi", "tahmin"]),
-        ("Terim: Regresyon", ["regression", "statistical", "statistics", "regresyon", "istatistik"]),
-        ("Terim: Veri temizleme", ["data cleaning", "missing data", "clean data", "veri temizle"]),
-    ],
-    "siber": [
-
-        ("Terim: Fidye yazılımı", ["ransomware", "fidye"]),
-        ("Terim: Kimlik avı (phishing)", ["phishing", "kimlik avı", "oltalama"]),
-        ("Terim: Tedarik zinciri saldırısı", ["supply chain", "supply-chain", "tedarik zinciri"]),
-        ("Terim: Sıfırıncı gün (zero-day)", ["zero-day", "zero day"]),
-        ("Terim: Zafiyet / CVE", ["vulnerability", "cve-", "zafiyet", "güvenlik açığı"]),
-        ("Terim: Yama (patch)", ["patch", "yama"]),
-        ("Terim: Veri ihlali", ["breach", "data leak", "veri ihlal", "veri sızıntı"]),
-    ],
-}
-
-TR_AYLAR = {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6,
-            "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11, "ara": 12}
-EN_AYLAR = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-            "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
 ESKI = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 
+def clean(text, n=230):
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    text = re.sub(r"\s+", " ", text).strip()
+    return text[:n] + ("…" if len(text) > n else "")
 
-def local(tag):
-    return tag.split("}")[-1]
+
+def utc(d):
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def parse_date(text):
+    text = " ".join((text or "").split())
+    if not text:
+
+        return ESKI
+    low = text.lower()
+    m = re.search(r"(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\D+(\d{1,2}):(\d{2}))?", text)
+    if m:
+        try:
+            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)), int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
+        except ValueError:
+            pass
+    m = re.search(r"(\d{1,2})\s+([a-zçğıöşü]{3,})\s+(\d{4})(?:\D+(\d{1,2}):(\d{2}))?", low)
+    if m and m.group(2)[:3] in TR_AYLAR:
+        return datetime(int(m.group(3)), TR_AYLAR[m.group(2)[:3]], int(m.group(1)), int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
+    try:
+        return utc(parsedate_to_datetime(text))
+    except Exception:
+        pass
+    try:
+
+        return utc(datetime.fromisoformat(text.replace("Z", "+00:00")))
+    except Exception:
+        print("TARİH OKUNAMADI:", repr(text))
+        return ESKI
+
+
+def local(t):
+    return t.split("}")[-1]
 
 
 def child(el, *names):
@@ -95,105 +100,114 @@ def child(el, *names):
     return None
 
 
-def utc(d):
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
-
-
-def parse_date(text):
-    text = " ".join((text or "").split())
-    if not text:
-        return ESKI
-    low = text.lower()
-    m = re.search(r"(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\D+(\d{1,2}):(\d{2}))?", text)
-    if m:
-        try:
-            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)),
-                            int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
-        except ValueError:
-            pass
-    m = re.search(r"(\d{1,2})\s+([a-zçğıöşü]{3,})\s+(\d{4})(?:\D+(\d{1,2}):(\d{2}))?", low)
-    if m and m.group(2)[:3] in TR_AYLAR:
-        return datetime(int(m.group(3)), TR_AYLAR[m.group(2)[:3]], int(m.group(1)),
-                        int(m.group(4) or 0), int(m.group(5) or 0), tzinfo=timezone.utc)
-
-    m = re.search(r"([a-z]{3})[a-z]*\s+(\d{1,2}),\s+(\d{4})(?:,\s+(\d{1,2}):(\d{2}):\d{2}\s+(am|pm))?", low)
-    if m and m.group(1) in EN_AYLAR:
-        hour = int(m.group(4) or 0) % 12 + (12 if m.group(6) == "pm" else 0)
-        return datetime(int(m.group(3)), EN_AYLAR[m.group(1)], int(m.group(2)),
-                        hour, int(m.group(5) or 0), tzinfo=timezone.utc)
-    try:
-        return utc(parsedate_to_datetime(text))
-    except Exception:
-        pass
-    try:
-        return utc(datetime.fromisoformat(text.replace("Z", "+00:00")))
-    except Exception:
-        pass
-    print("TARİH OKUNAMADI:", repr(text))
-    return ESKI
-
-
-
-def clean(text):
-    text = re.sub(r"<[^>]+>", " ", text or "")
-    text = re.sub(r"\s+", " ", text).strip()
-    return text[:230] + ("…" if len(text) > 230 else "")
-
-
-def read_feed(source, url):
+def read_feed(source, url, n=8):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ticaret-radari"})
-    data = urllib.request.urlopen(req, timeout=25).read()
-    root = ET.fromstring(data)
+    root = ET.fromstring(urllib.request.urlopen(req, timeout=25).read())
     items = []
     for el in root.iter():
         if local(el.tag) not in ("item", "entry"):
             continue
-        title = child(el, "title")
-
-        link = child(el, "link")
-        desc = child(el, "description", "summary")
-        when = child(el, "pubDate", "published", "updated", "date", "pubdate")
+        title, link = child(el, "title"), child(el, "link")
+        desc, when = child(el, "description", "summary"), child(el, "pubDate", "published", "updated", "date")
         href = ((link.get("href") or link.text) if link is not None else "") or ""
         if title is None or not href.strip():
             continue
-        items.append({
-            "title": clean(title.text),
-            "link": urljoin(url, href.strip()),
-            "source": source,
-            "summary": clean(desc.text if desc is not None else ""),
-            "date": parse_date(when.text if when is not None else "").isoformat(),
-        })
-    items.sort(key=lambda n: n["date"], reverse=True)
-    return items[:PER_SOURCE]
+        items.append({"title": clean(title.text), "link": urljoin(url, href.strip()), "source": source,
+                      "summary": clean(desc.text if desc is not None else ""),
+                      "date": parse_date(when.text if when is not None else "").isoformat()})
+
+    items.sort(key=lambda x: x["date"], reverse=True)
+    return items[:n]
 
 
+def read_first(source, urls):
+    son = None
+    for u in urls:
+        try:
+            got = read_feed(source, u)
+            if got:
+                print("OK  ", len(got), source, "<-", u[:70])
+                return got
+            print("BOŞ ", source, "<-", u[:70])
+        except Exception as e:
+            son = e
+            print("HATA", source, "<-", u[:70], "->", e)
 
-def tag_for(category, item):
+    if son:
+        print("VAZGEÇİLDİ", source)
+    return []
+
+
+def blog_tag(item):
     text = (item["title"] + " " + item["summary"]).lower()
-    for label, words in TAGS[category]:
+    for ad, words in BLOG_TAGS:
         if any(w in text for w in words):
-            return label
+            return "Terim: " + ad
     return ""
 
 
-out = {"updated": datetime.now(timezone.utc).isoformat(), "categories": {}}
-for category, feeds in FEEDS.items():
-    news = []
-    for source, url in feeds:
+def openalex(q, dil, alan):
+    params = urllib.parse.urlencode({
+        "search": q,
+
+        "filter": "language:%s,type:article,has_abstract:true,from_publication_date:%s" % (dil, BASLANGIC),
+        "per-page": 8,
+        "select": "doi,title,publication_date,language,authorships,primary_location,abstract_inverted_index",
+    })
+    req = urllib.request.Request("https://api.openalex.org/works?" + params, headers={"User-Agent": "ticaret-radari (ogrenci projesi)"})
+    veri = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    out = []
+    for w in veri.get("results", []):
+        inv = w.get("abstract_inverted_index") or {}
+        pos = sorted((p, k) for k, ps in inv.items() for p in ps)
+        ozet = clean(" ".join(k for _, k in pos), 600)
+        loc = w.get("primary_location") or {}
+        link = loc.get("landing_page_url") or w.get("doi")
+        if not link or not w.get("title"):
+            continue
+        kaynak = ((loc.get("source") or {}).get("display_name")) or "Makale"
+
+        yazar = [a["author"]["display_name"] for a in (w.get("authorships") or []) if a.get("author")]
+        out.append({"title": clean(w["title"]), "link": link, "source": kaynak, "summary": ozet,
+                    "date": (w.get("publication_date") or "2000-01-01") + "T00:00:00+00:00", "dil": dil,
+                    "yazar": ", ".join(yazar[:3]) + (" ve ark." if len(yazar) > 3 else ""),
+                    "tag": "Terim: " + alan, "tag_sabit": "Terim: " + alan})
+    return out
+
+
+try:
+    with open("site/news.json", encoding="utf-8") as f:
+        veri = json.load(f)
+except Exception as e:
+    print("site/news.json okunamadı, atlandı:", e)
+    raise SystemExit(0)
+
+blog = []
+
+for source, urls in BLOG:
+    blog += read_first(source, urls)
+blog.sort(key=lambda n: n["date"], reverse=True)
+for b in blog:
+    b["tag"] = blog_tag(b)
+    b["tag_sabit"] = b["tag"]
+veri["categories"]["blog"] = blog[:90]
+
+makale, gorulen = [], set()
+for alan, en, tr in ALANLAR:
+    for dil, q in (("en", en), ("tr", tr)):
         try:
-            got = read_feed(source, url)
-            news += got
+            for m in openalex(q, dil, alan):
+                if m["link"] not in gorulen:
+                    gorulen.add(m["link"])
+                    makale.append(m)
 
-            print("OK  ", len(got), source)
+            print("OK  ", alan, dil)
         except Exception as e:
-            print("HATA", source, "->", e)
-    news.sort(key=lambda n: n["date"], reverse=True)
-    news = news[:PER_CATEGORY]
-    for n in news:
-        n["tag"] = tag_for(category, n)
-    out["categories"][category] = news
+            print("HATA", alan, dil, "->", e)
+makale.sort(key=lambda n: n["date"], reverse=True)
+veri["categories"]["makale"] = makale[:100]
 
-os.makedirs("site", exist_ok=True)
 with open("site/news.json", "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False, indent=1)
+    json.dump(veri, f, ensure_ascii=False, indent=1)
+print("Makale ve blog yazıldı:", len(makale), len(blog))
