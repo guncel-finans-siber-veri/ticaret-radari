@@ -2,7 +2,7 @@ import json, os, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-ONCEKI = "https://seyganayse.github.io/ticaret-radari/piyasa.json"
+ONCEKI = "https://guncel-finans-siber-veri.github.io/ticaret-radari/piyasa.json"
 CIKTI = "site/piyasa.json"
 
 GRUPLAR = [
