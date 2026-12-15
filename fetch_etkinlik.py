@@ -2,7 +2,7 @@ import json, os, re, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
-MODELLER = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+MODELLER = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]
 SIMDI = datetime.now(timezone.utc)
 BUGUN = SIMDI.strftime("%Y-%m-%d")
 SON = (SIMDI + timedelta(days=400)).strftime("%Y-%m-%d")
@@ -134,9 +134,7 @@ def isle(adi, istem, yz, elle, onceki):
                 if yeni:
                     break
             except urllib.error.HTTPError as e:
-                print("AI HATA", e.code, model)
-                if e.code == 429:
-                    break
+                               print("AI HATA", e.code, model, e.read()[:300])
             except Exception as e:
                 print("AI HATA", model, e)
     mevcut = {anahtar(x) for x in elle}
