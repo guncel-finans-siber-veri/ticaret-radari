@@ -1,6 +1,7 @@
 (function () {
-  var Y = window.ALAN_YARDIM, e = Y.e, ank = [], et = [], sonuc = {}, tur = "hepsi";
+  var Y = window.ALAN_YARDIM, e = Y.e, ank = [], et = [], sonuc = {}, fAlan = "hepsi", fKapsam = "hepsi", fTur = "hepsi";
   var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  var ALANLAR = ["Uluslararası ticaret", "Finans ve para politikası", "İşletme ve girişimcilik", "Lojistik", "Siber güvenlik", "Veri analizi ve yapay zekâ"];
   function trt(s) { var d = s.split("-"); return +d[2] + " " + AYLAR[d[1] - 1] + " " + d[0]; }
   function aralik(a) { return a.baslangic === a.bitis ? trt(a.baslangic) : trt(a.baslangic) + " – " + trt(a.bitis); }
   function j(u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return {}; }); }
@@ -14,7 +15,6 @@
       else if (ch === "\n") { r.push(c); rows.push(r); r = []; c = ""; }
       else if (ch !== "\r") c += ch;
     }
-
     if (c || r.length) { r.push(c); rows.push(r); }
     return rows;
   }
@@ -31,7 +31,6 @@
       } else bars = "<ul>" + a.secenekler.map(function (o) { return "<li>" + e(o) + "</li>"; }).join("") + "</ul>";
       h += "<h3>" + e(a.soru) + "</h3>" + bars +
         (a.form ? '<p><a class="btn" href="' + e(a.form) + '" target="_blank" rel="noopener">Oy ver</a></p>' : '<p class="alt">Anket henüz açılmadı.</p>') +
-
         (a.not ? '<div class="alt">' + e(a.not) + "</div>" : "");
     });
     return h;
@@ -43,17 +42,26 @@
       return '<li><a href="' + e(x.link) + '" target="_blank" rel="noopener">' + e(x.ad) + '</a><div class="alt">' + aralik(x) + " · " + e(x.sehir) + "</div></li>";
     }).join("") + "</ul>";
   }
+  function grup(ad, ozellik, secenekler, secili) {
+    return '<div class="row"><span class="muted" style="align-self:center;min-width:46px">' + ad + ":</span>" +
+      secenekler.map(function (s) {
+        return '<button class="btn" data-f="' + ozellik + '" data-v="' + e(s[0]) + '" aria-pressed="' + (s[0] === secili) + '">' + e(s[1]) + "</button>";
+      }).join("") + "</div>";
+  }
   function etkinlikHtml() {
-    var turler = ["hepsi", "Çevrim içi", "Yüz yüze", "Duyuru"], liste = et.filter(function (x) { return tur === "hepsi" || x.tur === tur; });
+    var liste = et.filter(function (x) {
+      return (fAlan === "hepsi" || x.alan === fAlan) && (fKapsam === "hepsi" || x.kapsam === fKapsam) && (fTur === "hepsi" || x.tur === fTur);
+    });
     return "<h2>Etkinlikler ve takvim</h2>" +
-      '<div class="row">' + turler.map(function (t) { return '<button class="btn" data-tur="' + t + '" aria-pressed="' + (t === tur) + '">' + (t === "hepsi" ? "Tümü" : t) + "</button>"; }).join("") +
-      '<a class="btn" href="https://github.com/guncel-finans-siber-veri/ticaret-radari/issues/new?title=Etkinlik%20%C3%B6nerisi&body=Ad%2C%20tarih%2C%20%C5%9Fehir%2C%20ba%C4%9Flant%C4%B1%3A" target="_blank" rel="noopener" style="text-decoration:none">Etkinlik öner</a></div>' +
-
+      grup("Alan", "alan", [["hepsi", "Tümü"]].concat(ALANLAR.map(function (a) { return [a, a]; })), fAlan) +
+      grup("Yer", "kapsam", [["hepsi", "Tümü"], ["Türkiye", "Türkiye'de"], ["Yurt dışı", "Yurt dışında"]], fKapsam) +
+      grup("Tür", "tur", [["hepsi", "Tümü"], ["Çevrim içi", "Çevrim içi"], ["Yüz yüze", "Yüz yüze"], ["Duyuru", "Duyuru"]], fTur) +
+      '<div class="row"><a class="btn" href="https://github.com/guncel-finans-siber-veri/ticaret-radari/issues/new?title=Etkinlik%20%C3%B6nerisi&body=Ad%2C%20tarih%2C%20%C5%9Fehir%2C%20ba%C4%9Flant%C4%B1%3A" target="_blank" rel="noopener" style="text-decoration:none">Etkinlik öner</a><span class="muted" style="align-self:center">' + liste.length + " etkinlik</span></div>" +
       (liste.length ? liste.map(function (x) {
-        return '<div class="panel"><b>' + e(x.ad) + '</b><div class="muted">' + aralik(x) + " · " + e(x.sehir) + " · " + e(x.tur) + " · " + e(x.alan) + "</div>" +
+        return '<div class="panel"><b>' + e(x.ad) + '</b><div class="muted">' + aralik(x) + " · " + e(x.sehir) + " · " + (x.kapsam === "Türkiye" ? "Türkiye'de" : "Yurt dışında") + " · " + e(x.tur) + " · " + e(x.alan) + "</div>" +
           (x.not ? '<p class="muted" style="margin:6px 0">' + e(x.not) + "</p>" : "") +
           '<a class="btn" href="' + e(x.link) + '" target="_blank" rel="noopener" style="text-decoration:none">Ayrıntı ve kayıt</a> <span class="muted" style="font-size:13px">Kaynak: ' + e(x.kaynak) + "</span></div>";
-      }).join("") : "<p>Bu türde yaklaşan etkinlik yok.</p>");
+      }).join("") : "<p>Bu filtrelerle eşleşen etkinlik yok. Filtrelerden birini gevşet.</p>");
   }
   function baslat() {
     ALAN_BASLAT({
@@ -65,7 +73,6 @@
         ["ulus", "IMF ve Dünya Bankası", function (n) { return /^(IMF|Dünya Bankası)/.test(n.source); }]
       ],
       sagEk: anketHtml, solEk: kisa,
-
       sozluk: {
         "Para politikası ve faiz": "Merkez bankası politika faizi, faiz koridoru ve likidite araçlarıyla kredi koşullarını, talebi ve enflasyon beklentilerini etkiler. Karar toplantıları önceden açıklanan takvimle yapılır; kararın etkisi genellikle aylar içinde ekonomiye yansır.",
         "Enflasyon ve fiyatlar": "Genel fiyat düzeyindeki sürekli artıştır; TÜFE ve ÜFE ile ölçülür. Merkez bankaları enflasyon raporlarıyla tahmin ve hedeflerini, enflasyon beklentileri anketleriyle de piyasanın beklentisini izler.",
@@ -82,10 +89,12 @@
     document.getElementById("gl").insertAdjacentHTML("beforebegin", '<div id="etkinlik"></div>');
     var el = document.getElementById("etkinlik");
     el.innerHTML = etkinlikHtml();
-
     el.addEventListener("click", function (ev) {
-      var b = ev.target.closest("[data-tur]");
-      if (b) { tur = b.dataset.tur; el.innerHTML = etkinlikHtml(); }
+      var b = ev.target.closest("[data-f]");
+      if (!b) return;
+      var f = b.dataset.f, v = b.dataset.v;
+      if (f === "alan") fAlan = v; else if (f === "kapsam") fKapsam = v; else fTur = v;
+      el.innerHTML = etkinlikHtml();
     });
   }
   Promise.all([j("anketler.json"), j("etkinlikler.json")]).then(function (r) {
@@ -99,6 +108,5 @@
         sonuc[a.id] = s;
       }).catch(function () {});
     }));
-
   }).then(baslat);
 })();
