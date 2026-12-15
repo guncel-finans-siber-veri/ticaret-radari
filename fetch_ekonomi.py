@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 CIKTI = "site/ekonomi.json"
 ONCEKI = "https://guncel-finans-siber-veri.github.io/ticaret-radari/ekonomi.json"
 ANAHTAR = os.environ.get("GEMINI_API_KEY", "")
-MODELLER = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+MODELLER = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"]
 SIMDI = datetime.now(timezone.utc)
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 RESMI = ("tcmb.gov.tr", "tuik.gov.tr", "resmigazete.gov.tr", "sbb.gov.tr", "hmb.gov.tr", "csgb.gov.tr", "gib.gov.tr", "sgk.gov.tr")
