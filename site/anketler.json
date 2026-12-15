@@ -1,25 +1,20 @@
 {
-  "form": "",
-  "csv": "",
+  "oy": "",
   "anketler": [
     {
       "id": "dolar",
-      "kolon": 1,
       "soru": "12 ay sonra USD/TL kuru hangi aralıkta olur?",
       "secenekler": ["60 TL altı", "60–63 TL", "63–66 TL", "66 TL üstü"],
       "not": "Referans: TCMB Piyasa Katılımcıları Anketi (Aralık 2026) 12 ay sonrası dolar/TL beklentisi 61,89 TL."
     },
     {
       "id": "faiz",
-      "kolon": 2,
       "soru": "21 Ocak 2027 PPK toplantısında politika faizi ne olur?",
       "secenekler": ["Sabit kalır (%36)", "1 puan indirim (%35)", "1,5 puan veya daha fazla indirim", "Artırım"],
-
       "not": "Mevcut politika faizi %36 (10 Aralık 2026). Karar 21 Ocak 2027 saat 14.00'te açıklanacak."
     },
     {
       "id": "enflasyon",
-      "kolon": 3,
       "soru": "2027 sonunda yıllık TÜFE enflasyonu ne olur?",
       "secenekler": ["%20 altı", "%20–24", "%24–28", "%28 üstü"],
       "not": "Referans: TCMB anketi 12 ay sonrası %24,11; OVP 2027 hedefi %21."
