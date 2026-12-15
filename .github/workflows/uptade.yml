@@ -48,6 +48,7 @@ jobs:
         run: python fetch_ekonomi.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+                    ZORLA: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
       - name: Etkinlikler
         continue-on-error: true
         run: python fetch_etkinlik.py
