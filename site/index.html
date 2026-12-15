@@ -22,6 +22,10 @@ button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:18px}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
 .charts .chart{margin:0}
+  .nb{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.nb h2{color:var(--accent)}
+.nb ul{margin:8px 0 0;padding-left:20px}
+.nb li{margin-bottom:6px}
 .chart>p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .bar{margin-bottom:10px;font-size:14px}
 .bar b{display:flex;justify-content:space-between;gap:10px;font-weight:600}
@@ -62,6 +66,7 @@ summary{cursor:pointer;font-weight:700;font-size:18px;margin-bottom:12px}
 <h1>Ticaret Radarı</h1>
 <p class="sub" id="upd">Haberler yükleniyor…</p>
 <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="not"></div>
 <div id="charts"></div>
 <div id="quiz"></div>
 <div class="filters" id="filters"></div>
@@ -71,7 +76,11 @@ summary{cursor:pointer;font-weight:700;font-size:18px;margin-bottom:12px}
 <p class="note">Başlıklar ve özetler kaynak sitelere aittir. Özetler, ders eşleştirmeleri ve sınav soruları yapay zekâ ürünüdür ve hata içerebilir; sınav için ders notlarınla karşılaştır.</p>
 </div>
 <script>
-var T=[["ticaret","Ticaret ve Finans","var(--c1)"],["veri","Veri Analizi","var(--c2)"],["siber","Siber Güvenlik","var(--c3)"]];
+ var NOT={
+veri:'<div class="nb"><h2>Neden Veri Analizi? (UTF öğrencisi için not)</h2><p style="margin:4px 0">Uluslararası ticaret ve finans artık veriyle yönetiliyor. Bu sekmedeki haberler, mezun olunca iş hayatında kullanacağın becerilerin nereye gittiğini gösterir.</p><ul><li><b>Ticaret istatistiklerini okumak:</b> ihracat, ithalat, dış ticaret açığı ve enflasyon verilerini doğru yorumlamak için temel veri okuryazarlığı gerekir.</li><li><b>Tahmin ve risk:</b> kur, faiz ve talep tahminleri ile kredi ve ödeme riski modelleri veri analizine dayanır.</li><li><b>Yapay zekâ ve otomasyon:</b> raporlama, gümrük ve lojistik süreçleri hızla otomatikleşiyor; bu araçları bilen öğrenci staj ve iş başvurusunda öne çıkar.</li><li><b>Yanıltıcı grafiğe karşı:</b> haber ve raporlardaki grafikleri sorgulamak, sınavda ve işte hata yapmanı önler.</li></ul></div>',
+siber:'<div class="nb"><h2>Neden Siber Güvenlik? (UTF öğrencisi için not)</h2><p style="margin:4px 0">Dış ticaretin ve finansın her adımı dijital sistemlerden geçiyor. Bir saldırı yalnızca bilişimcileri değil, işletmenin parasını ve sevkiyatını da vurur.</p><ul><li><b>Ödeme ve sahtecilik:</b> sahte fatura ve banka hesabı değişikliği e-postaları (BEC) uluslararası ticarette sık görülen dolandırıcılık türüdür.</li><li><b>Finansal sistemler:</b> bankacılık, SWIFT, akreditif ve ödeme altyapıları saldırı hedefidir; kesinti ya da veri sızıntısı doğrudan maddi zarar demektir.</li><li><b>Lojistik ve gümrük:</b> liman, tedarik zinciri ve gümrük sistemlerine yönelik fidye yazılımı sevkiyatları durdurabilir.</li><li><b>Mevzuat:</b> KVKK ve AB GDPR gibi veri koruma kuralları, yurt dışıyla çalışan her firmayı ilgilendirir.</li></ul></div>'
+}; 
+  var T=[["ticaret","Ticaret ve Finans","var(--c1)"],["veri","Veri Analizi","var(--c2)"],["siber","Siber Güvenlik","var(--c3)"]];
 var FL=[["hepsi","Tümü"],["tr","Türkiye"],["kuresel","Küresel"],["resmi","Resmi kurum"]];
 var GL={
 ticaret:{
@@ -148,6 +157,7 @@ function render(){
   [].forEach.call(filters.children,function(b,j){b.setAttribute("aria-pressed",FL[j][0]===flt)});
   ALL=(data&&data.categories[T[cur][0]])||[];
   var list=ALL.filter(pass);
+    document.getElementById("not").innerHTML=NOT[T[cur][0]]||"";
   document.getElementById("charts").innerHTML=charts(ALL);
   quizEl.innerHTML=quiz(ALL);
   document.getElementById("count").textContent=list.length+" haber";
