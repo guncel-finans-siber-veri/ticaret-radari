@@ -16,6 +16,9 @@
     var ga = document.createElement("script");
   ga.src = "grafik-aciklama.js";
   document.body.appendChild(ga);
+    var cw = document.createElement("script");
+  cw.src = "calisma.js";
+  document.body.appendChild(cw);
   var html = L.map(function (l) { return '<a href="' + l[0] + '"' + (l[0] === p ? ' class="on"' : "") + ">" + l[1] + "</a>"; }).join("");
   var navs = document.querySelectorAll(".ust"), n = navs[0];
   if (!n) {
