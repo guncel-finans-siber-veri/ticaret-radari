@@ -6,6 +6,13 @@
   var st = document.createElement("style");
   st.textContent = ".ust{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.ust a{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none}.ust a.on{background:var(--accent);border-color:var(--accent);color:#fff}";
   document.head.appendChild(st);
+    var fk = document.createElement("link");
+  fk.rel = "stylesheet";
+  fk.href = "https://fonts.googleapis.com/css2?family=Newsreader:wght@500;700&family=Inter:wght@400;600;700&display=swap";
+  document.head.appendChild(fk);
+  var fs = document.createElement("style");
+  fs.textContent = "*{font-family:Inter,system-ui,'Segoe UI',sans-serif!important}h1,h2,h3,.card h3,.chart h2{font-family:Newsreader,Georgia,'Times New Roman',serif!important}h1{font-weight:700}";
+  document.head.appendChild(fs);
   var html = L.map(function (l) { return '<a href="' + l[0] + '"' + (l[0] === p ? ' class="on"' : "") + ">" + l[1] + "</a>"; }).join("");
   var navs = document.querySelectorAll(".ust"), n = navs[0];
   if (!n) {
