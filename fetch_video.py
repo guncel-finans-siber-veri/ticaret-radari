@@ -55,7 +55,7 @@ def kanallari_oku():
         p = [x.strip() for x in s.split("|")]
         if len(p) >= 2:
             out.append((p[0], p[1], (p[2] if len(p) > 2 else "en"), []))
-    return out or VARSAYILAN
+    return VARSAYILAN + out
 
 
 def kanal_id(handle):
