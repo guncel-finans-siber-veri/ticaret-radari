@@ -54,6 +54,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ZORLA: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      - name: Calisma taslaklari
+  continue-on-error: true
+  run: python fetch_calisma.py
       - name: Yapay zeka ozet ve eslestirme
         continue-on-error: true
         run: python ai_enrich.py
