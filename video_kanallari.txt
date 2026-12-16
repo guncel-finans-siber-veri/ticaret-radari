@@ -1,9 +1,7 @@
 # Buraya eklediğin kanallar, hazır listeye EKLENİR (hazır liste silinmez).
-# Format: Kanal adı | @kanaladı | dil (tr ya da en)
+# Format: Kanal adı | @kanaladı | dil (tr ya da en) | konular (isteğe bağlı, virgülle)
 # Bulunamayan kanal atlanır, siteyi bozmaz.
-Bloomberg HT | @BloombergHT | tr
-İstanbul Ticaret Odası | @istanbulticaretodasi | tr
-Veri Bilimi Okulu | @VeriBilimiOkulu | tr
-TÜBA | @tubaakademi | tr
-Ticaret Bakanlığı | @TCTicaretBakanligi | tr
-TOBB | @tobbtv | tr
+Bloomberg HT | @BloombergHT | tr | Finans
+İstanbul Ticaret Odası | @istanbulticaretodasi | tr | Uluslararası ticaret, İşletme
+Veri Bilimi Okulu | @VeriBilimiOkulu | tr | Veri analizi, Yapay zekâ
+TOBB | @tobbtv | tr | İşletme, Uluslararası ticaret
