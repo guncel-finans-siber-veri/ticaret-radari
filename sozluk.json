@@ -1,0 +1,414 @@
+{
+ "updated": "2026-12-17",
+ "not": "Sözlük yapay zekâ desteğiyle hazırlandı; terimleri ders notlarındaki tanımlarla karşılaştır.",
+ "terimler": [
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "karşılaştırmalı üstünlük",
+   "en": "comparative advantage",
+   "tanim": "Bir ülkenin bir malı, diğer ülkeye göre daha düşük fırsat maliyetiyle üretebilmesi."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "mutlak üstünlük",
+   "en": "absolute advantage",
+   "tanim": "Bir malı, diğer ülkeden daha az kaynakla (daha yüksek verimle) üretebilme."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "fırsat maliyeti",
+   "en": "opportunity cost",
+   "tanim": "Bir seçeneği seçerken vazgeçilen en iyi alternatifin değeri."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "ticaret hadleri",
+   "en": "terms of trade",
+   "tanim": "İhracat fiyatlarının ithalat fiyatlarına oranı."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "tarife (gümrük vergisi)",
+   "en": "tariff",
+   "tanim": "İthal mala uygulanan vergi."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "kota",
+   "en": "quota",
+   "tanim": "İthalat ya da ihracatta konulan miktar sınırı."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "damping",
+   "en": "dumping",
+   "tanim": "Bir malı ihracatçı ülkedeki normal değerinin altında bir fiyattan satma."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "korumacılık",
+   "en": "protectionism",
+   "tanim": "Yerli üreticiyi yabancı rekabetten korumak için uygulanan politikalar."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "serbest ticaret anlaşması",
+   "en": "free trade agreement (FTA)",
+   "tanim": "Taraflar arasında tarife ve ticaret engellerinin azaltıldığı anlaşma."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "gümrük birliği",
+   "en": "customs union",
+   "tanim": "Üyelerin kendi aralarında gümrüksüz ticaret yapıp üçüncü ülkelere ortak dış tarife uyguladığı birlik."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "ödemeler dengesi",
+   "en": "balance of payments",
+   "tanim": "Bir ülkenin dünyayla belirli bir dönemdeki tüm ekonomik işlemlerinin kaydı."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "cari işlemler dengesi",
+   "en": "current account",
+   "tanim": "Mal ve hizmet ticareti ile gelir akımlarını kapsayan ödemeler dengesi bölümü."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "ölçek ekonomisi",
+   "en": "economies of scale",
+   "tanim": "Üretim arttıkça birim maliyetin düşmesi."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "gravity modeli",
+   "en": "gravity model",
+   "tanim": "Ticaretin ülkelerin ekonomik büyüklüğüyle doğru, aralarındaki mesafeyle ters orantılı olduğunu söyleyen model."
+  },
+  {
+   "alan": "Uluslararası ticaret",
+   "tr": "Dünya Ticaret Örgütü",
+   "en": "World Trade Organization (WTO)",
+   "tanim": "Ticaret kurallarını belirleyen ve ticaret anlaşmazlıklarını çözen uluslararası örgüt."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "Incoterms",
+   "en": "Incoterms",
+   "tanim": "Satıcı ile alıcı arasında maliyet, risk ve sorumluluğun paylaşımını belirleyen uluslararası teslim şekilleri kuralları."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "akreditif",
+   "en": "letter of credit (L/C)",
+   "tanim": "Bankanın, belgeler uygunsa ihracatçıya ödeme yapmayı taahhüt ettiği ödeme aracı."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "konşimento",
+   "en": "bill of lading (B/L)",
+   "tanim": "Taşıyıcının düzenlediği; taşıma sözleşmesini ve malın teslim alındığını gösteren belge."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "gümrük beyannamesi",
+   "en": "customs declaration",
+   "tanim": "Malın gümrük işlemleri için verilen resmî bildirim."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "menşe şahadetnamesi",
+   "en": "certificate of origin",
+   "tanim": "Malın hangi ülkede üretildiğini gösteren belge."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "ticari fatura",
+   "en": "commercial invoice",
+   "tanim": "Satıcının alıcıya düzenlediği, mal ve bedelini gösteren belge."
+  },
+  {
+   "alan": "Dış ticaret işlemleri",
+   "tr": "antrepo",
+   "en": "bonded warehouse",
+   "tanim": "Gümrük vergileri ödenmeden eşyanın bekletilebildiği, gözetim altındaki depo."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "konteyner",
+   "en": "container",
+   "tanim": "Standart ölçülerde (ör. 20 ve 40 fit) taşıma kutusu."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "navlun",
+   "en": "freight",
+   "tanim": "Malın taşınması için ödenen ücret."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "tedarik zinciri",
+   "en": "supply chain",
+   "tanim": "Hammaddeden son tüketiciye kadar uzanan üretim ve dağıtım ağı."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "kamçı etkisi",
+   "en": "bullwhip effect",
+   "tanim": "Talepteki küçük değişimin, tedarik zincirinde yukarı çıktıkça büyümesi."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "ekonomik sipariş miktarı",
+   "en": "economic order quantity (EOQ)",
+   "tanim": "Toplam stok maliyetini en düşük yapan sipariş miktarı."
+  },
+  {
+   "alan": "Lojistik",
+   "tr": "tam zamanında üretim",
+   "en": "just-in-time (JIT)",
+   "tanim": "Malzemenin tam ihtiyaç duyulduğu anda gelmesini hedefleyen, stoku en aza indiren yaklaşım."
+  },
+  {
+   "alan": "Finans",
+   "tr": "enflasyon",
+   "en": "inflation",
+   "tanim": "Genel fiyat düzeyinin sürekli artması."
+  },
+  {
+   "alan": "Finans",
+   "tr": "politika faizi",
+   "en": "policy rate",
+   "tanim": "Merkez bankasının para politikasını yönlendirmek için belirlediği temel faiz."
+  },
+  {
+   "alan": "Finans",
+   "tr": "reel faiz",
+   "en": "real interest rate",
+   "tanim": "Nominal faizden enflasyonun arındırılmasıyla bulunan faiz."
+  },
+  {
+   "alan": "Finans",
+   "tr": "döviz kuru",
+   "en": "exchange rate",
+   "tanim": "Bir para biriminin başka bir para birimi cinsinden fiyatı."
+  },
+  {
+   "alan": "Finans",
+   "tr": "değer kaybı",
+   "en": "depreciation",
+   "tanim": "Bir paranın, dalgalı kur rejiminde diğer paralar karşısında değer kaybetmesi."
+  },
+  {
+   "alan": "Finans",
+   "tr": "likidite",
+   "en": "liquidity",
+   "tanim": "Bir varlığın hızla ve değer kaybetmeden nakde çevrilebilmesi."
+  },
+  {
+   "alan": "Finans",
+   "tr": "riskten korunma",
+   "en": "hedging",
+   "tanim": "Kur, faiz gibi risklere karşı pozisyon alarak zararı sınırlama."
+  },
+  {
+   "alan": "Finans",
+   "tr": "vadeli işlem",
+   "en": "futures",
+   "tanim": "Gelecekte belirli bir fiyattan alım ya da satım yükümlülüğü doğuran sözleşme."
+  },
+  {
+   "alan": "Finans",
+   "tr": "opsiyon",
+   "en": "option",
+   "tanim": "Gelecekte belirli bir fiyattan alma ya da satma hakkı veren sözleşme."
+  },
+  {
+   "alan": "Finans",
+   "tr": "takas (swap)",
+   "en": "swap",
+   "tanim": "İki tarafın belirli nakit akışlarını değiştirmeyi kabul ettiği sözleşme."
+  },
+  {
+   "alan": "Finans",
+   "tr": "net bugünkü değer",
+   "en": "net present value (NPV)",
+   "tanim": "Gelecekteki nakit akışlarının bugünkü değerinin, başlangıç yatırımından farkı."
+  },
+  {
+   "alan": "Finans",
+   "tr": "iskonto oranı",
+   "en": "discount rate",
+   "tanim": "Gelecekteki nakit akışlarını bugüne indirgemede kullanılan oran."
+  },
+  {
+   "alan": "Finans",
+   "tr": "katma değer vergisi",
+   "en": "value added tax (VAT)",
+   "tanim": "Üretim ve dağıtım zincirinde her aşamada eklenen değer üzerinden alınan vergi."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "başabaş noktası",
+   "en": "break-even point",
+   "tanim": "Toplam gelirin toplam maliyete eşit olduğu satış miktarı."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "sabit maliyet",
+   "en": "fixed cost",
+   "tanim": "Üretim miktarı değişse de değişmeyen maliyet."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "değişken maliyet",
+   "en": "variable cost",
+   "tanim": "Üretim miktarıyla birlikte artan maliyet."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "SWOT analizi",
+   "en": "SWOT analysis",
+   "tanim": "Güçlü yönler, zayıf yönler, fırsatlar ve tehditlerin değerlendirilmesi."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "Porter'ın beş gücü",
+   "en": "Porter's five forces",
+   "tanim": "Bir sektörün rekabet yapısını beş güçle açıklayan çerçeve."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "pazar payı",
+   "en": "market share",
+   "tanim": "Bir firmanın satışlarının toplam pazar satışlarına oranı."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "girişimcilik",
+   "en": "entrepreneurship",
+   "tanim": "Fırsat görüp riski üstlenerek yeni bir iş kurma."
+  },
+  {
+   "alan": "İşletme",
+   "tr": "küçük ve orta ölçekli işletme (KOBİ)",
+   "en": "small and medium-sized enterprise (SME)",
+   "tanim": "Çalışan sayısı ve ciro bakımından belirli sınırların altında kalan işletme."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "kimlik avı",
+   "en": "phishing",
+   "tanim": "Sahte mesaj ya da siteyle kullanıcıdan bilgi çalma girişimi."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "fidye yazılımı",
+   "en": "ransomware",
+   "tanim": "Verileri şifreleyip açmak için para isteyen zararlı yazılım."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "veri ihlali",
+   "en": "data breach",
+   "tanim": "Kişisel ya da kurumsal verilere yetkisiz erişim."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "çok faktörlü kimlik doğrulama",
+   "en": "multi-factor authentication (MFA)",
+   "tanim": "Girişte parolaya ek olarak ikinci bir doğrulama istenmesi."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "şifreleme",
+   "en": "encryption",
+   "tanim": "Verinin yetkisiz kişilerce okunamayacak biçime dönüştürülmesi."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "güvenlik duvarı",
+   "en": "firewall",
+   "tanim": "Ağ trafiğini kurallara göre süzen güvenlik sistemi."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "sıfırıncı gün açığı",
+   "en": "zero-day vulnerability",
+   "tanim": "Üretici henüz bilmediği ya da yama çıkarmadığı güvenlik açığı."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "iş e-postası dolandırıcılığı",
+   "en": "business email compromise (BEC)",
+   "tanim": "Sahte e-postayla, özellikle ödeme ve banka hesabı değiştirtme yoluyla yapılan dolandırıcılık."
+  },
+  {
+   "alan": "Siber güvenlik",
+   "tr": "Kişisel Verilerin Korunması Kanunu",
+   "en": "Personal Data Protection Law (KVKK)",
+   "tanim": "Türkiye'de kişisel verilerin işlenmesini düzenleyen kanun."
+  },
+  {
+   "alan": "Veri analizi",
+   "tr": "regresyon",
+   "en": "regression",
+   "tanim": "Bir değişkenin diğer değişkenlerle ilişkisini tahmin eden istatistiksel yöntem."
+  },
+  {
+   "alan": "Veri analizi",
+   "tr": "zaman serisi",
+   "en": "time series",
+   "tanim": "Zaman içinde sıralı gözlemlerden oluşan veri."
+  },
+  {
+   "alan": "Veri analizi",
+   "tr": "korelasyon",
+   "en": "correlation",
+   "tanim": "İki değişkenin birlikte değişme ölçüsü; neden-sonuç ilişkisi anlamına gelmez."
+  },
+  {
+   "alan": "Veri analizi",
+   "tr": "örneklem",
+   "en": "sample",
+   "tanim": "Anakütleden seçilen ve analiz edilen alt grup."
+  },
+  {
+   "alan": "Veri analizi",
+   "tr": "veri madenciliği",
+   "en": "data mining",
+   "tanim": "Büyük veri kümelerinde örüntü ve ilişkileri bulma."
+  },
+  {
+   "alan": "Yapay zekâ",
+   "tr": "makine öğrenmesi",
+   "en": "machine learning",
+   "tanim": "Verilerden örüntü öğrenerek tahmin yapan algoritmalar."
+  },
+  {
+   "alan": "Yapay zekâ",
+   "tr": "aşırı öğrenme",
+   "en": "overfitting",
+   "tanim": "Modelin eğitim verisini ezberleyip yeni verilerde kötü sonuç vermesi."
+  },
+  {
+   "alan": "Yapay zekâ",
+   "tr": "büyük dil modeli",
+   "en": "large language model (LLM)",
+   "tanim": "Çok miktarda metinle eğitilmiş, metin üretebilen yapay zekâ modeli."
+  },
+  {
+   "alan": "Yapay zekâ",
+   "tr": "yapay zekâ ajanı",
+   "en": "AI agent",
+   "tanim": "Hedefe ulaşmak için adımları planlayıp araçları kullanan yapay zekâ sistemi."
+  },
+  {
+   "alan": "Yapay zekâ",
+   "tr": "halüsinasyon",
+   "en": "hallucination",
+   "tanim": "Yapay zekâ modelinin gerçek olmayan bilgiyi kendinden emin biçimde üretmesi."
+  }
+ ]
+}
