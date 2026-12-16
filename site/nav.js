@@ -13,6 +13,9 @@
   var fs = document.createElement("style");
   fs.textContent = "*{font-family:Inter,system-ui,'Segoe UI',sans-serif!important}h1,h2,h3,.card h3,.chart h2{font-family:Newsreader,Georgia,'Times New Roman',serif!important}h1{font-weight:700}";
   document.head.appendChild(fs);
+    var ga = document.createElement("script");
+  ga.src = "grafik-aciklama.js";
+  document.body.appendChild(ga);
   var html = L.map(function (l) { return '<a href="' + l[0] + '"' + (l[0] === p ? ' class="on"' : "") + ">" + l[1] + "</a>"; }).join("");
   var navs = document.querySelectorAll(".ust"), n = navs[0];
   if (!n) {
