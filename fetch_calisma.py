@@ -5,10 +5,13 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 KAYNAKLAR = [
-    ("NBER", "https://back.nber.org/rss/new.xml", "https://www.nber.org/papers"),
+    ("NBER", "https://www.nber.org/papers.rss", "https://www.nber.org/papers"),
     ("NBER", "https://www.nber.org/rss/new.xml", "https://www.nber.org/papers"),
+    ("NBER", "https://back.nber.org/rss/new.xml", "https://www.nber.org/papers"),
     ("CEPR", "https://cepr.org/rss/discussion-paper", "https://cepr.org/publications/discussion-papers"),
 ]
+# NBER akislari acilmazsa yedek: RePEc/EconPapers'in NBER listesi (baslik ve yazar; ozet yok)
+NBER_YEDEK = "https://econpapers.repec.org/paper/nbrnberwo/default.htm"
 CIKTI = os.path.join("site", "calisma.json")
 
 # Site konusu -> Ingilizce anahtar sozcukler (kucuk harf, sozcuk basi eslesir)
@@ -32,10 +35,29 @@ KONU = {
 }
 
 
-def indir(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ticaret-radari; ogrenci projesi)"})
-    with urllib.request.urlopen(req, timeout=40) as r:
+def indir(url, sn=25):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        "Accept": "application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5",
+        "Accept-Language": "en-US,en;q=0.9"})
+    with urllib.request.urlopen(req, timeout=sn) as r:
         return r.read()
+
+
+def nber_yedek():
+    h = indir(NBER_YEDEK, 30).decode("utf-8", "ignore")
+    out = []
+    for m in re.finditer(r'href="[^"]*?/paper/nbrnberwo/(\d+)\.htm"[^>]*>([^<]{5,300})</a>(?=(.{0,500}))', h, re.S):
+        no, baslik, devam = m.group(1), temiz(m.group(2)), m.group(3)
+        ya = re.search(r"<i>([^<]{2,300})</i>", devam)
+        if baslik.lower() in ("downloads", "download"):
+            continue
+        out.append({"baslik": baslik, "yazar": temiz(ya.group(1)) if ya else "", "ozet": "",
+                    "link": "https://www.nber.org/papers/w" + no, "kaynak": "NBER", "tarih": "",
+                    "konu": konular(baslik)})
+        if len(out) >= 60:
+            break
+    return out
 
 
 def temiz(s):
@@ -95,6 +117,16 @@ def main():
                 print("OK", ad, len(x))
         except Exception as e:
             print("HATA", ad, url, repr(e)[:200])
+    if "NBER" not in alinan:
+        try:
+            y = nber_yedek()
+            if y:
+                tum += y
+                alinan.add("NBER")
+                kaynak_durum["NBER"] = "%d çalışma (yedek liste)" % len(y)
+                print("OK NBER yedek", len(y))
+        except Exception as e:
+            print("HATA NBER yedek", repr(e)[:200])
     if not tum:
         print("Hicbir kaynak okunamadi; eski veri korunuyor.")
         return
