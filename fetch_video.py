@@ -1,7 +1,7 @@
 # Ders konularıyla ilgili videoları YouTube kanallarının herkese açık RSS akışlarından toplar.
 # Anahtar gerekmez. Sonuç: site/videolar.json
 # Kanal eklemek istersen ana klasördeki video_kanallari.txt dosyasına bir satır yaz:
-#   Kanal adı | @kanaladi | dil (tr ya da en)
+#   Kanal adı | @kanaladi | dil (tr ya da en) | isteğe bağlı konular (virgülle)
 import json, os, re, time, html
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -54,7 +54,7 @@ def kanallari_oku():
             continue
         p = [x.strip() for x in s.split("|")]
         if len(p) >= 2:
-            out.append((p[0], p[1], (p[2] if len(p) > 2 else "en"), []))
+            out.append((p[0], p[1], (p[2] if len(p) > 2 else "en"), [x.strip() for x in p[3].split(",") if x.strip()] if len(p) > 3 else []))
     return VARSAYILAN + out
 
 
@@ -115,7 +115,7 @@ def main():
         print("Hiçbir kanal okunamadı; eski veri korunuyor.")
         return
     items.sort(key=lambda x: x["tarih"], reverse=True)
-    json.dump({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kanallar": kanallar, "items": items[:160]},
+    json.dump({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kanallar": kanallar, "items": items[:240]},
               open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False)
     print("Yazıldı:", len(items), "video,", len(kanallar), "kanal")
 
