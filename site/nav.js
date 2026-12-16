@@ -1,6 +1,6 @@
 (function () {
   var L = [["index.html", "Haberler"], ["isletme.html", "İşletme"], ["lojistik.html", "Lojistik"], ["yapayzeka.html", "Yapay zekâ"],
-    ["makale.html", "Makaleler"], ["blog.html", "Blog ve etkinlik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"], ["rapor.html", "Rapor"]];
+    ["makale.html", "Makaleler"], ["blog.html", "Blog ve etkinlik"], ["piyasa.html", "Piyasalar"], ["ekonomi.html", "Ekonomi ve politika"], ["rapor.html", "Rapor"], ["kosesi.html", "Çalışma köşesi"], ["videolar.html", "Videolar"]];
   var p = location.pathname.split("/").pop() || "index.html";
   if (p.indexOf("yz-") === 0) p = "yapayzeka.html";
   var st = document.createElement("style");
@@ -19,6 +19,9 @@
     var cw = document.createElement("script");
   cw.src = "calisma.js";
   document.body.appendChild(cw);
+  var oz = document.createElement("script");
+  oz.src = "ozellikler.js";
+  document.body.appendChild(oz);
   var html = L.map(function (l) { return '<a href="' + l[0] + '"' + (l[0] === p ? ' class="on"' : "") + ">" + l[1] + "</a>"; }).join("");
   var navs = document.querySelectorAll(".ust"), n = navs[0];
   if (!n) {
