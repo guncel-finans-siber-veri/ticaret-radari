@@ -146,3 +146,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    try:
+        import fetch_video
+        fetch_video.main()
+    except Exception as e:
+        print("VIDEO HATA", repr(e)[:200])
