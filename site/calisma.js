@@ -37,7 +37,13 @@
       if (pu > 0) out.push({ x: x, pu: pu });
     });
     out.sort(function (a, b) { return b.pu - a.pu; });
-    return out.slice(0, 5).map(function (o) { return o.x; });
+    var say = {}, sec = [];
+    out.forEach(function (o) {
+      var k = o.x.kaynak; say[k] = (say[k] || 0) + 1;
+      if (say[k] <= 3) sec.push(o);
+    });
+    sec.sort(function (a, b) { return b.pu - a.pu; });
+    return sec.slice(0, 6).map(function (o) { return o.x; });
   }
 
   function ciz() {
