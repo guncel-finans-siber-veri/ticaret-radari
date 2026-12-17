@@ -20,6 +20,22 @@
       "&dates=" + ymd(x.baslangic) + "/" + ymd(gunEkle(x.bitis || x.baslangic, 1)) +
       "&details=" + encodeURIComponent((x.not ? x.not + "\n" : "") + (x.link || "")) + "&location=" + encodeURIComponent(x.sehir || "");
   }
+  function dugmeler(x) {
+    var r = document.createElement("div");
+    r.className = "row"; r.style.marginTop = "8px"; r.style.marginBottom = "0";
+    var g = document.createElement("a");
+    g.className = "btn"; g.style.textDecoration = "none"; g.target = "_blank"; g.rel = "noopener"; g.href = gLink(x); g.textContent = "Google Takvim'e ekle";
+    var i = document.createElement("button");
+    i.className = "btn"; i.type = "button"; i.textContent = "Takvim dosyası (.ics)";
+    i.onclick = function () {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics(x)], { type: "text/calendar;charset=utf-8" }));
+      a.download = "etkinlik.ics";
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    r.appendChild(g); r.appendChild(i);
+    return r;
+  }
   function isle() {
     if (!hazir) return;
     document.querySelectorAll(".panel").forEach(function (p) {
@@ -29,19 +45,17 @@
       var x = VERI[b.textContent.trim()];
       if (!x) return;
       p.setAttribute("data-tk", "1");
-      var r = document.createElement("div");
-      r.className = "row"; r.style.marginTop = "8px"; r.style.marginBottom = "0";
-      var g = document.createElement("a");
-      g.className = "btn"; g.style.textDecoration = "none"; g.target = "_blank"; g.rel = "noopener"; g.href = gLink(x); g.textContent = "Google Takvim'e ekle";
-      var i = document.createElement("button");
-      i.className = "btn"; i.type = "button"; i.textContent = "Takvim dosyası (.ics)";
-      i.onclick = function () {
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([ics(x)], { type: "text/calendar;charset=utf-8" }));
-        a.download = "etkinlik.ics";
-        document.body.appendChild(a); a.click(); a.remove();
-      };
-      r.appendChild(g); r.appendChild(i); p.appendChild(r);
+      p.appendChild(dugmeler(x));
+    });
+    /* Yan panellerdeki "Yaklaşan etkinlikler" listesi */
+    document.querySelectorAll(".yp li").forEach(function (li) {
+      if (li.getAttribute("data-tk")) return;
+      var a = li.querySelector("a");
+      if (!a) return;
+      var x = VERI[a.textContent.trim()];
+      if (!x) return;
+      li.setAttribute("data-tk", "1");
+      li.appendChild(dugmeler(x));
     });
   }
   Promise.all([j("etkinlikler.json"), j("etkinlikler-oto.json"), j("etkinlikler-yz.json"), j("etkinlikler-yz-oto.json")]).then(function (r) {
