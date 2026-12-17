@@ -54,14 +54,29 @@
   tabs.insertAdjacentElement("beforebegin", panel);
   ac.onclick = function () { panel.hidden = !panel.hidden; if (!panel.hidden) ciz(); };
 
+  /* Yazar bilgisi olmadan kaydedilmiş eski makaleleri, sayfada hâlâ listeleniyorsa tamamlar. */
+  function tamamla() {
+    if (typeof ALL === "undefined") return;
+    var degisti = false;
+    S.haber.forEach(function (x) {
+      if (x.yazarlar && x.yazarlar.length) return;
+      var n = bul(x.link); if (!n || !n.yazarlar || !n.yazarlar.length) return;
+      ["yazar", "yazarlar", "doi", "kunye", "dil"].forEach(function (k) { if (n[k]) x[k] = n[k]; });
+      degisti = true;
+    });
+    if (degisti) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!panel.hidden) ciz(); }
+  }
+
   function enhance() {
+    tamamla();
     var eklenen = 0;
     [].forEach.call(document.querySelectorAll("#news .card"), function (c) {
       if (c.querySelector(".kyd")) return;
       var a = c.querySelector("h3 a"); if (!a) return;
       var n = bul(a.getAttribute("href")); if (!n) return;
       c.appendChild(dugme("haber", n.link, function () {
-        return { id: n.link, title: n.title, link: n.link, source: n.source, date: n.date, summary: n.summary, tag: n.tag || "", sekme: T[cur][1] };
+        return { id: n.link, title: n.title, link: n.link, source: n.source, date: n.date, summary: n.summary, tag: n.tag || "", sekme: T[cur][1],
+          yazar: n.yazar || "", yazarlar: n.yazarlar || [], doi: n.doi || "", kunye: n.kunye || {}, dil: n.dil || "" };
       }));
       eklenen++;
     });
@@ -94,7 +109,7 @@
   function ciz() {
     var h = '<h2>Kaydedilenler</h2><div class="kyar"><button class="f" id="kDisa">Metin olarak indir</button><button class="f" id="kHepsi">Hepsini sil</button></div>';
     h += bolum("Haberler", S.haber.map(function (x, i) {
-      return '<div class="kitem"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><div class="ks">' + esc(x.source) + " · " + tarih(x.date) + "</div><div>" + esc(x.summary) + "</div>" + (x.tag ? '<div class="ks">' + esc(x.tag) + "</div>" : "") + sb("haber", i) + "</div>";
+      return '<div class="kitem"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><div class="ks">' + esc(x.source) + " · " + tarih(x.date) + (x.yazar ? " · " + esc(x.yazar) : "") + "</div><div>" + esc(x.summary) + "</div>" + (x.tag ? '<div class="ks">' + esc(x.tag) + "</div>" : "") + sb("haber", i) + "</div>";
     }));
     h += bolum("Terimler", S.terim.map(function (x, i) {
       return '<div class="kitem"><b>' + esc(x.key) + "</b><div>" + x.text + "</div>" + sb("terim", i) + "</div>";
@@ -118,7 +133,7 @@
   function indir() {
 
     var m = "TİCARET RADARI KAYITLARI\n" + new Date().toLocaleString("tr-TR") + "\n\n== HABERLER ==\n";
-    S.haber.forEach(function (x) { m += "\n- " + x.title + "\n  " + x.source + " · " + tarih(x.date) + "\n  " + x.summary + "\n  " + x.link + "\n"; });
+    S.haber.forEach(function (x) { m += "\n- " + x.title + "\n  " + (x.yazar ? x.yazar + "\n  " : "") + x.source + " · " + tarih(x.date) + "\n  " + x.summary + "\n  " + x.link + "\n"; });
     m += "\n== TERİMLER ==\n";
     S.terim.forEach(function (x) { m += "\n- " + x.key + "\n  " + x.text.replace(/<[^>]+>/g, "") + "\n"; });
     m += "\n== SORULAR ==\n";
