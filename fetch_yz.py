@@ -143,7 +143,7 @@ def openalex(q, dil, konu):
         "search": q,
         "filter": "language:%s,type:article,has_abstract:true,from_publication_date:%s" % (dil, BASLANGIC),
         "per-page": 6,
-        "select": "doi,title,publication_date,language,authorships,primary_location,abstract_inverted_index",
+        "select": "doi,title,publication_date,language,authorships,primary_location,biblio,abstract_inverted_index",
     })
     req = urllib.request.Request("https://api.openalex.org/works?" + params, headers={"User-Agent": "ticaret-radari (ogrenci projesi)"})
     veri = json.loads(urllib.request.urlopen(req, timeout=30).read())
@@ -161,6 +161,7 @@ def openalex(q, dil, konu):
         out.append({"title": clean(w["title"]), "link": link, "source": kaynak, "summary": ozet,
                     "date": (w.get("publication_date") or "2000-01-01") + "T00:00:00+00:00", "dil": dil,
                     "yazar": ", ".join(yazar[:3]) + (" ve ark." if len(yazar) > 3 else ""),
+                    "yazarlar": yazar[:100], "doi": w.get("doi") or "", "kunye": w.get("biblio") or {},
                     "tag": "Terim: " + konu, "tag_sabit": "Terim: " + konu})
     return out
 
