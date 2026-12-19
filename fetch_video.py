@@ -2,6 +2,13 @@
 # Anahtar gerekmez. Sonuç: site/videolar.json
 # Kanal eklemek istersen ana klasördeki video_kanallari.txt dosyasına bir satır yaz:
 #   Kanal adı | @kanaladi | dil (tr ya da en) | isteğe bağlı konular (virgülle)
+# @kanaladi yerine UC ile başlayan 24 karakterlik kanal kimliği de yazabilirsin (en sağlam yol).
+#
+# Bu sürümde:
+#  - Kanal kimliği bulunamazsa 3 kez yeniden dener ve başka yollar dener.
+#  - Bir kez bulunan kimlik videolar.json içinde saklanır; sonraki çalışmalarda tekrar aranmaz.
+#  - O gün okunamayan kanalın eski videoları silinmez, sitede kalır.
+#  - "support", "passport" gibi sözcükler artık yanlışlıkla "Lojistik" sayılmaz.
 import json, os, re, time, html
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -24,22 +31,34 @@ VARSAYILAN = [
     ("CrashCourse", "@crashcourse", "en", []),
 ]
 
+# Anahtar sözcükler kelime başında aranır (ör. "port" -> "port", "ports" eşleşir; "support", "passport" eşleşmez)
 KONU = {
-    "Uluslararası ticaret": ["trade", "tariff", "export", "import", "customs", "wto", "globali", "ticaret", "ihracat", "ithalat", "gümrük", "tarife", "incoterm"],
-    "Finans": ["financ", "inflation", "interest rate", "central bank", "monetary", "exchange rate", "currency", "bank", "stock market", "invest", "enflasyon", "faiz", "merkez bankası", "döviz", "borsa", "finans"],
-    "Lojistik": ["logistic", "supply chain", "shipping", "freight", "container", "port ", "warehouse", "tedarik", "lojistik", "konteyner", "navlun"],
-    "İşletme": ["business", "entrepreneur", "startup", "management", "marketing", "strategy", "işletme", "girişim", "yönetim", "pazarlama"],
-    "Siber güvenlik": ["cyber", "security", "hacking", "ransomware", "phishing", "encryption", "privacy", "siber", "güvenlik", "fidye"],
-    "Veri analizi": ["data analy", "statistic", "regression", "data science", "excel", "forecast", "veri analiz", "istatistik", "regresyon"],
-    "Yapay zekâ": ["artificial intelligence", " ai ", "machine learning", "neural", "llm", "language model", "chatgpt", "deep learning", "yapay zeka", "yapay zekâ", "makine öğren"],
+    "Uluslararası ticaret": ["trade", "tariff", "export", "import", "customs", "wto", "globali", "free trade",
+                             "ticaret", "ihracat", "ithalat", "gümrük", "tarife", "incoterm", "dış ticaret"],
+    "Finans": ["financ", "inflation", "interest rate", "central bank", "monetary", "exchange rate", "currency",
+               "bank", "stock market", "invest", "debt", "enflasyon", "faiz", "merkez bankası", "döviz",
+               "borsa", "finans", "kur "],
+    "Lojistik": ["logistic", "supply chain", "shipping", "freight", "container", "port", "ports", "warehouse",
+                 "cargo", "tedarik", "lojistik", "konteyner", "navlun", "liman", "kargo"],
+    "İşletme": ["business", "entrepreneur", "startup", "management", "marketing", "strategy",
+                "işletme", "girişim", "yönetim", "pazarlama"],
+    "Siber güvenlik": ["cyber", "security", "hacking", "hacker", "ransomware", "phishing", "encryption",
+                       "exploit", "vulnerab", "privacy", "siber", "güvenlik", "fidye"],
+    "Veri analizi": ["data analy", "statistic", "regression", "data science", "excel", "forecast",
+                     "principal component", "veri analiz", "istatistik", "regresyon", "veri bilim"],
+    "Yapay zekâ": ["artificial intelligence", "ai", "machine learning", "neural", "llm", "language model",
+                   "chatgpt", "deep learning", "reinforcement learning", "yapay zeka", "yapay zekâ", "makine öğren"],
 }
+# Tam kelime olarak aranması gerekenler (sonuna ek alamaz)
+TAM_KELIME = {"ai", "port", "ports", "bank", "wto"}
 
 NS = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/", "y": "http://www.youtube.com/xml/schemas/2015"}
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
 
 def indir(url, sn=25):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9",
+                                               "Cookie": "CONSENT=YES+1; SOCS=CAI"})
     with urllib.request.urlopen(req, timeout=sn) as r:
         return r.read()
 
@@ -54,20 +73,50 @@ def kanallari_oku():
             continue
         p = [x.strip() for x in s.split("|")]
         if len(p) >= 2:
-            out.append((p[0], p[1], (p[2] if len(p) > 2 else "en"), [x.strip() for x in p[3].split(",") if x.strip()] if len(p) > 3 else []))
+            out.append((p[0], p[1], (p[2] if len(p) > 2 else "en"),
+                        [x.strip() for x in p[3].split(",") if x.strip()] if len(p) > 3 else []))
     return VARSAYILAN + out
 
 
-def kanal_id(handle):
+KIMLIK_KALIPLARI = (
+    r'<link rel="canonical" href="https://(?:www|m)\.youtube\.com/channel/(UC[\w-]{22})"',
+    r'"externalId":"(UC[\w-]{22})"',
+    r'"browseId":"(UC[\w-]{22})"',
+    r'"channelId":"(UC[\w-]{22})"',
+    r'channel_id=(UC[\w-]{22})',
+    r'youtube\.com/channel/(UC[\w-]{22})',
+)
+
+
+def kanal_id(handle, bilinen):
+    handle = handle.strip()
     if re.fullmatch(r"UC[\w-]{22}", handle):
         return handle
     h = handle if handle.startswith("@") else "@" + handle
-    sayfa = indir("https://www.youtube.com/" + h).decode("utf-8", "ignore")
-    for kalip in (r'<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"',
-                  r'"externalId":"(UC[\w-]{22})"', r'"channelId":"(UC[\w-]{22})"', r'channel_id=(UC[\w-]{22})'):
-        m = re.search(kalip, sayfa)
-        if m:
-            return m.group(1)
+    if h.lower() in bilinen:
+        return bilinen[h.lower()]
+    adresler = ["https://www.youtube.com/" + h,
+                "https://www.youtube.com/" + h + "/about",
+                "https://m.youtube.com/" + h]
+    for deneme in range(3):
+        for adres in adresler:
+            try:
+                sayfa = indir(adres).decode("utf-8", "ignore")
+            except Exception:
+                continue
+            for kalip in KIMLIK_KALIPLARI:
+                m = re.search(kalip, sayfa)
+                if m:
+                    return m.group(1)
+        # Eski tip kullanıcı adıyla RSS denemesi (ör. khanacademy, crashcourse)
+        try:
+            kok = ET.fromstring(indir("https://www.youtube.com/feeds/videos.xml?user=" + h[1:]))
+            cid = kok.findtext("y:channelId", "", NS)
+            if cid and re.fullmatch(r"UC[\w-]{22}", cid):
+                return cid
+        except Exception:
+            pass
+        time.sleep(4 * (deneme + 1))
     raise ValueError("kanal kimliği bulunamadı")
 
 
@@ -76,9 +125,19 @@ def temiz(s):
 
 
 def konular(metin, varsayilan):
-    t = " " + metin.lower() + " "
-    k = [ad for ad, kws in KONU.items() if any(w in t for w in kws)]
-    return k or list(varsayilan)
+    t = " " + re.sub(r"[^\wçğıöşüâîû%]+", " ", metin.lower()) + " "
+    bulunan = []
+    for ad, kws in KONU.items():
+        for w in kws:
+            w = w.strip()
+            if w in TAM_KELIME:
+                hit = (" " + w + " ") in t
+            else:
+                hit = (" " + w) in t
+            if hit:
+                bulunan.append(ad)
+                break
+    return bulunan or list(varsayilan)
 
 
 def main():
@@ -88,13 +147,36 @@ def main():
             eski = json.load(open(CIKTI, encoding="utf-8"))
         except Exception:
             eski = {}
-    items, kanallar = [], []
+
+    # Daha önce bulunan kanal kimlikleri (tekrar aramaya gerek kalmasın)
+    bilinen = dict((k.lower(), v) for k, v in (eski.get("kimlikler") or {}).items())
+    eski_videolar = eski.get("items") or []
+    eski_kanallar = {k.get("ad"): k for k in (eski.get("kanallar") or [])}
+
+    items, kanallar, kimlikler = [], [], dict(eski.get("kimlikler") or {})
     for ad, handle, dil, vars_ in kanallari_oku():
         try:
-            cid = kanal_id(handle)
-            kok = ET.fromstring(indir("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid))
+            cid = kanal_id(handle, bilinen)
+            if not handle.startswith("UC"):
+                kimlikler[handle if handle.startswith("@") else "@" + handle] = cid
+            kok = None
+            for deneme in range(3):
+                try:
+                    kok = ET.fromstring(indir("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid))
+                    break
+                except Exception:
+                    time.sleep(4 * (deneme + 1))
+            if kok is None:
+                raise ValueError("RSS okunamadı")
         except Exception as e:
             print("HATA", ad, handle, repr(e)[:160])
+            # Okunamayan kanalın eski videolarını koru
+            korunan = [v for v in eski_videolar if v.get("kanal") == ad]
+            if korunan:
+                items.extend(korunan)
+                if ad in eski_kanallar:
+                    kanallar.append(eski_kanallar[ad])
+                print("  eski videolar korundu:", len(korunan))
             continue
         n = 0
         for e in kok.findall("a:entry", NS):
@@ -106,18 +188,30 @@ def main():
             k = konular(baslik + " " + ozet, vars_)
             if not k:
                 continue
-            items.append({"id": vid, "baslik": baslik, "kanal": ad, "dil": dil, "tarih": (e.findtext("a:published", "", NS) or "")[:10],
-                          "konu": k, "ozet": ozet, "link": "https://www.youtube.com/watch?v=" + vid})
+            items.append({"id": vid, "baslik": baslik, "kanal": ad, "dil": dil,
+                          "tarih": (e.findtext("a:published", "", NS) or "")[:10],
+                          "konu": k, "ozet": ozet,
+                          "link": "https://www.youtube.com/watch?v=" + vid})
             n += 1
         kanallar.append({"ad": ad, "dil": dil, "url": "https://www.youtube.com/channel/" + cid})
         print("OK", ad, n)
+        time.sleep(1)
+
     if not items:
         print("Hiçbir kanal okunamadı; eski veri korunuyor.")
         return
-    items.sort(key=lambda x: x["tarih"], reverse=True)
-    json.dump({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kanallar": kanallar, "items": items[:240]},
+    # Aynı video iki kez girmesin
+    gorulen, tekil = set(), []
+    for v in items:
+        if v["id"] in gorulen:
+            continue
+        gorulen.add(v["id"])
+        tekil.append(v)
+    tekil.sort(key=lambda x: x["tarih"], reverse=True)
+    json.dump({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "kanallar": kanallar, "kimlikler": kimlikler, "items": tekil[:300]},
               open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False)
-    print("Yazıldı:", len(items), "video,", len(kanallar), "kanal")
+    print("Yazıldı:", len(tekil), "video,", len(kanallar), "kanal")
 
 
 if __name__ == "__main__":
