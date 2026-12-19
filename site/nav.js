@@ -22,6 +22,22 @@
   var oz = document.createElement("script");
   oz.src = "ozellikler.js";
   document.body.appendChild(oz);
+  /* Ziyaretçi sayacı (GoatCounter, çerezsiz, anonim).
+     GoatCounter'da seçtiğin kod adını aşağıdaki tırnakların içine yaz. Boş bırakırsan sayaç çalışmaz. */
+  var SAYAC_KODU = "ticaretradari";
+  if (SAYAC_KODU && location.hostname.indexOf("github.io") !== -1) {
+    var gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.setAttribute("data-goatcounter", "https://" + SAYAC_KODU + ".goatcounter.com/count");
+    document.body.appendChild(gc);
+  }
+  /* Her sayfanın en altına gizlilik notu */
+  var gz = document.createElement("p");
+  gz.style.cssText = "max-width:1100px;margin:28px auto 18px;padding:0 16px;font-size:12px;line-height:1.5;color:var(--muted);text-align:center";
+  gz.innerHTML = "Gizlilik: Bu sitede yalnızca toplam ziyaret sayısını görmek için çerez kullanmayan, anonim bir sayaç (GoatCounter) kullanılır. " +
+    "Ad, e-posta gibi kimlik bilgisi toplanmaz; ziyaretçiler tek tek izlenmez. Kaydettiğin haber ve sorular yalnızca kendi tarayıcında saklanır.";
+  document.body.appendChild(gz);
   var html = L.map(function (l) { return '<a href="' + l[0] + '"' + (l[0] === p ? ' class="on"' : "") + ">" + l[1] + "</a>"; }).join("");
   var navs = document.querySelectorAll(".ust"), n = navs[0];
   if (!n) {
