@@ -138,7 +138,13 @@
       return kutu("Belge ve düzenleyen", '<table><tr><th>Belge</th><th>Düzenleyen</th></tr><tr><td>Ticari fatura</td><td>İhracatçı</td></tr><tr><td>Çeki listesi</td><td>İhracatçı</td></tr><tr><td>Konşimento</td><td>Taşıyıcı</td></tr><tr><td>Menşe şahadetnamesi</td><td>Yetkili oda / kurum</td></tr><tr><td>Sigorta poliçesi</td><td>Sigortacı</td></tr></table>', "Akreditifte bu belgeler tutarlı olmalıdır. " + NOT);
     },
     "Dış ticaret işlemine giriş": function () {
-      return kutu("İşlem akışı", '<ol class="ak"><li>Sözleşme ve proforma fatura</li><li>Ödeme yöntemi (akreditif vb.)</li><li>Üretim ve hazırlık</li><li>Yükleme, konşimento</li><li>Belgelerin bankaya sunulması</li><li>Ödeme</li><li>Gümrük işlemleri</li></ol>', NOT);
+      return kutu("Arz ve talep: piyasa dengesi",
+        plot({ ad: "Arz ve talep", sx: [0, 100], sy: [0, 11], xe: "miktar (Quantity)", ye: "fiyat (Price)",
+          lines: [{ p: [[0, 10], [100, 0]], c: "var(--down)" }, { p: [[0, 2], [100, 8.67]], c: "var(--c1)" },
+            { p: [[0, 5.2], [48, 5.2]], c: "currentColor", d: 1 }, { p: [[48, 0], [48, 5.2]], c: "currentColor", d: 1 }],
+          dots: [{ p: [[48, 5.2]], c: "var(--up)", r: 4 }],
+          txt: [[82, 2.6, "Talep (D)", "var(--down)"], [80, 8.9, "Arz (S)", "var(--c1)"], [51, 6, "Denge (E)", "var(--up)"], [2, 5.5, "P*", "currentColor"], [49, 0.4, "Q*", "currentColor"]] }),
+        "Talep: P = 10 − Q/10, arz: P = 2 + Q/15. Denge: Q* = 48, P* = 5,2. " + NOT);
     },
     "Zaman serisi": function () {
       var s = [], tr = [], t;
@@ -175,7 +181,7 @@
         return '<li><a href="' + e(x.link) + '" target="_blank" rel="noopener">' + e(x.title) + "</a></li>";
       }).join("") + "</ul></div>";
     var f = KONU[k];
-    sag.innerHTML = '<div class="yp"><h2>Grafikler</h2>' + (f ? f() : '<p>Bu kavram için ayrı bir şema yok. Aşağıda bu konudaki haberlerin dağılımı var.</p>') + '</div><div class="yp">' + genel(items) + "</div>";
+    sag.innerHTML = '<div class="yp"><h2>Grafikler</h2>' + (f ? f() : '<p>Bu kavram için ayrı bir şema yok.</p>') + "</div>";
     var r = sag.querySelector("#tarf");
     if (r) r.oninput = function () { sag.querySelector("#tarfS").innerHTML = tarifHtml(+r.value); };
   }
