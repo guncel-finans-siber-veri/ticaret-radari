@@ -116,8 +116,8 @@
       var opts = '<option value="">Tüm konular</option>' + Object.keys(ks).sort().map(function (k) { return '<option value="' + e(k) + '"' + (k === konu ? " selected" : "") + ">" + e(k) + "</option>"; }).join("");
       if (sel.innerHTML !== opts) sel.innerHTML = opts;
       var list = all.filter(pass);
-      document.getElementById("charts").innerHTML = charts(all);
-      quizEl.innerHTML = quiz(all);
+      document.getElementById("charts").innerHTML = "";
+      if (quizEl) quizEl.innerHTML = quiz(all);
       document.getElementById("count").textContent = list.length + " kayıt";
       news.innerHTML = list.length ? list.map(card).join("") : "<p>Bu filtrede kayıt bulunamadı.</p>";
       document.getElementById("gl").innerHTML = '<details><summary>Bu sayfanın tüm konu açıklamaları</summary><div class="terms">' +
@@ -127,7 +127,7 @@
       var b = ev.target.closest(".chip[data-t]");
       if (b) { var p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); var n = itemOf(b.closest(".card")); sec(keyOf(n), n); }
     });
-    quizEl.addEventListener("click", function (ev) {
+    if (quizEl) quizEl.addEventListener("click", function (ev) {
       if (ev.target.id === "yeni") { quizEl.innerHTML = quiz(window.ALL); return; }
       var op = ev.target.closest(".opt"); if (!op) return;
       var q = op.closest(".q"), n = window.Q[+q.dataset.q], s = n.ai.soru, pick = +op.dataset.o;
@@ -153,7 +153,7 @@
       sol.innerHTML = ozet + kav + diger + (C.solEk ? '<div class="yp">' + C.solEk() + "</div>" : "");
       Y.sonra = null;
       var f = C.grafik && C.grafik[k];
-      var gen = k ? '<div class="yp">' + (C.dilModu ? "" : '<h3 style="margin-top:0">Son 14 gün: bu konudaki kayıtlar</h3>' + gunluk(items)) + "<h3>" + (C.dilModu ? "Dil" : "Kaynak") + " dağılımı</h3>" + dagilim(items) + "</div>" : "";
+      var gen = "";
       sag.innerHTML = (C.sagEk ? '<div class="yp">' + C.sagEk() + "</div>" : "") +
         (f ? '<div class="yp"><h2>Grafikler</h2>' + f() + "</div>" : "") + gen;
       if (Y.sonra) { var s = Y.sonra; Y.sonra = null; s(sag); }
