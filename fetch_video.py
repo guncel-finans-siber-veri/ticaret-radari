@@ -8,6 +8,7 @@
 #  - Kanal kimliği bulunamazsa 3 kez yeniden dener ve başka yollar dener.
 #  - Bir kez bulunan kimlik videolar.json içinde saklanır; sonraki çalışmalarda tekrar aranmaz.
 #  - O gün okunamayan kanalın eski videoları silinmez, sitede kalır.
+#  - Son 5 yıldan eski videolar alınmaz (YIL_SINIRI ile değiştirilebilir).
 #  - "support", "passport" gibi sözcükler artık yanlışlıkla "Lojistik" sayılmaz.
 import json, os, re, time, html
 import urllib.request
@@ -15,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 CIKTI = os.path.join("site", "videolar.json")
 LISTE = "video_kanallari.txt"
+YIL_SINIRI = 5  # Bundan eski videolar siteye alınmaz
 
 # ad | handle | dil | varsayılan konular (anahtar sözcük eşleşmezse kullanılır; boşsa eşleşmeyen video atılır)
 VARSAYILAN = [
@@ -200,9 +202,14 @@ def main():
     if not items:
         print("Hiçbir kanal okunamadı; eski veri korunuyor.")
         return
+    # Son YIL_SINIRI yıldan eski videoları çıkar
+    bugun = time.gmtime()
+    sinir = "%04d-%02d-%02d" % (bugun.tm_year - YIL_SINIRI, bugun.tm_mon, bugun.tm_mday)
     # Aynı video iki kez girmesin
     gorulen, tekil = set(), []
     for v in items:
+        if not v.get("tarih") or v["tarih"] < sinir:
+            continue
         if v["id"] in gorulen:
             continue
         gorulen.add(v["id"])
