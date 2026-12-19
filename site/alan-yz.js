@@ -18,17 +18,11 @@
       plot({ ad: "Ölçekleme", sx: [18, 26], sy: [1.5, 8], xe: "log10(eğitim hesaplaması)", ye: "kayıp", lines: [{ p: p, c: "var(--c1)" }] }),
       "Kayıp, hesaplamayla yaklaşık bir kuvvet yasası izler ve bir tabana yaklaşır. " + NOT);
   }
-  function ajan() {
-    return kutu("Ajan döngüsü",
-      '<ol style="padding-left:18px;margin:0"><li><b>Hedef:</b> kullanıcı bir görev verir</li><li><b>Planla:</b> görev adımlara bölünür</li><li><b>Araç kullan:</b> arama, kod, yazılım arayüzü</li><li><b>Gözlemle:</b> sonuç okunur</li><li><b>Değerlendir:</b> hedefe ulaşıldı mı, yoksa 2. adıma dön</li></ol>',
-      "Her adımda insan onayı ve günlük kaydı riski azaltır. " + NOT);
-  }
   ALAN_BASLAT({
     kategori: "yz", ad: "Yapay zekâ", renk: "var(--c1)", sozluk: YZ_SOZLUK,
     grafik: {
       "Makine öğrenmesi yöntemleri": overfit,
-      "Büyük dil modelleri ve üretken yapay zekâ": olcek,
-      "Yapay zekâ ajanları ve otomasyon": ajan
+      "Büyük dil modelleri ve üretken yapay zekâ": olcek
     }
   });
 
