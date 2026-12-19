@@ -163,7 +163,8 @@
   guncelle();
   var mo = new MutationObserver(enhance);
   ["news", "quiz", "gl"].forEach(function (i) {
-    mo.observe(document.getElementById(i), { childList: true, subtree: true });
+    var el = document.getElementById(i);
+    if (el) mo.observe(el, { childList: true, subtree: true });
   });
 
   enhance();
